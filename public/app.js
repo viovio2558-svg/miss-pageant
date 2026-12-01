@@ -1,7 +1,11 @@
 (function () {
   "use strict";
-  var BANK = { bank: "ช่องทางชำระเงิน", no: "", holder: "" };
-  var CONT = [{ key: "area", label: "พื้นที่" }];
+  var BANK = { bank: "ธนาคารกสิกรไทย", no: "0711739793", holder: "ชวิศ ทิพยามาตย์" };
+  var CONT = [
+    { key: "africa", label: "Africa" }, { key: "america", label: "America" },
+    { key: "europe", label: "Europe" }, { key: "asia", label: "Asia & Oceania" }
+  ];
+  var LISTS = {"africa":"Algeria|Angola|Benin|Botswana|Burkina Faso|Burundi|Cabo Verde|Cameroon|Central African Republic|Chad|Comoros|Congo|Côte d'Ivoire|Djibouti|Egypt|Equatorial Guinea|Eritrea|Eswatini|Ethiopia|Gabon|Gambia|Ghana|Guinea|Kenya|Lesotho|Liberia|Libya|Madagascar|Malawi|Mali|Mauritania|Mauritius|Morocco|Mozambique|Namibia|Nigeria|Rwanda|São Tomé and Príncipe|Senegal|Seychelles|Sierra Leone|Somalia|South Africa|South Sudan|Sudan|Tanzania|Togo|Tunisia|Uganda|Zambia|Zimbabwe|Réunion|Mayotte|Western Sahara|Saint Helena","america":"Antigua and Barbuda|Argentina|Bahamas|Barbados|Belize|Bolivia|Brazil|Canada|Chile|Colombia|Costa Rica|Cuba|Dominican Republic|Ecuador|El Salvador|Grenada|Guatemala|Guyana|Haiti|Honduras|Jamaica|Mexico|Nicaragua|Panama|Paraguay|Peru|Saint Kitts and Nevis|Saint Lucia|Saint Vincent and the Grenadines|Suriname|Trinidad and Tobago|United States|Uruguay|Venezuela|Puerto Rico|Aruba|Bermuda|Cayman Islands|Curaçao|Greenland|Guadeloupe|Martinique|U.S. Virgin Islands|Turks and Caicos Islands|Anguilla|Montserrat|French Guiana|Falkland Islands|Bonaire|Saba|Sint Eustatius|Saint Barthélemy|Saint Martin","europe":"Albania|Andorra|Austria|Belarus|Belgium|Bosnia and Herzegovina|Bulgaria|Croatia|Czechia|Denmark|Estonia|Finland|France|Germany|Greece|Hungary|Iceland|Ireland|Italy|Kosovo|Latvia|Liechtenstein|Lithuania|Luxembourg|Malta|Moldova|Monaco|Montenegro|Netherlands|North Macedonia|Norway|Poland|Portugal|Romania|Russia|San Marino|Serbia|Slovakia|Slovenia|Spain|Sweden|Switzerland|Ukraine|United Kingdom|Vatican City|Gibraltar|Isle of Man|Jersey|Guernsey|Faroe Islands|Åland Islands","asia":"Afghanistan|Armenia|Australia|Azerbaijan|Bahrain|Bangladesh|Bhutan|Brunei|Cambodia|China|Cyprus|Fiji|Georgia|India|Indonesia|Iran|Iraq|Israel|Japan|Jordan|Kazakhstan|Kiribati|Kuwait|Kyrgyzstan|Laos|Lebanon|Malaysia|Maldives|Marshall Islands|Micronesia|Mongolia|Myanmar|Nauru|Nepal|New Zealand|North Korea|Oman|Pakistan|Palau|Palestine|Papua New Guinea|Philippines|Qatar|Samoa|Saudi Arabia|Singapore|Solomon Islands|South Korea|Sri Lanka|Syria|Taiwan|Tajikistan|Thailand|Timor-Leste|Tonga|Turkey|Turkmenistan|Tuvalu|United Arab Emirates|Uzbekistan|Vanuatu|Vietnam|Yemen|Hong Kong|Macau|Guam|New Caledonia|French Polynesia|Cook Islands|Niue|Northern Mariana Islands"};
   var PROMPT_LINES = [
     "Use the exact same character from the reference image, STRICTLY preserve Roblox character identity, keep the exact same face, facial features, makeup, hairstyle, hair color, outfit, accessories, body shape, and proportions EXACTLY, do not change anything",
     "stylized Roblox character render, NOT real human, NOT photorealistic / game-like aesthetic, smooth plastic-like texture",
@@ -23,29 +27,31 @@
   ];
   var RULES = [
     { h: "คุณสมบัติผู้สมัคร", items: [
-      "ผู้สมัคร 1 คน ลงแข่งขันได้ 1 พื้นที่เท่านั้น",
-      "ใช้ Username เดียวกันสมัครซ้ำไม่ได้",
+      "ผู้สมัครลงแข่งขันได้มากสุด 2 ทวีป",
+      "หากลง 2 ทวีป ต้องใช้ชื่อจริงไม่ซ้ำกัน",
+      "ใช้นามสกุลเดียวกันได้",
       "ไม่สามารถนำสังกัดบ้านมาใช้เป็นนามสกุลได้",
       "ห้ามใช้ทั้งชื่อและนามสกุลที่เป็นชื่อเดียวกับบุคคลในชีวิตจริง"
     ] },
     { h: "กติกาการสมัคร", items: [
-      "ผู้สมัครต้องเลือกพื้นที่ที่ต้องการลงประกวด",
-      { key: "พื้นที่ที่ยืนยันแล้วถูกล็อกทันที ใครกดยืนยันก่อนได้ก่อน" },
-      "ไม่มีค่าสมัคร เมื่อกดยืนยัน พื้นที่จะถูกล็อกให้คุณทันที",
-      "ชื่อจะขึ้นในทำเนียบผู้สมัครหลังทีมงานตรวจและกดยืนยันแล้ว",
+      "ผู้สมัครต้องเลือกประเทศที่ต้องการลงประกวด",
+      { key: "ประเทศที่ยืนยันแล้วถูกล็อกทันที ใครกดยืนยันก่อนได้ก่อน" },
+      { key: "หลังกดยืนยัน ต้องโอนค่าสมัครและแนบสลิปภายใน 5 นาที ถ้าไม่ทัน ประเทศจะหลุดทันทีและต้องกรอกใหม่" },
+      "ชื่อจะขึ้นในทำเนียบผู้สมัครหลังทีมงานยืนยันการชำระแล้ว",
       "เมื่อส่งใบสมัคร ถือว่ายอมรับกติกาและผลการตัดสินทั้งหมดของเวที",
       "ตรวจเช็กทุกอย่างให้เรียบร้อยก่อนกดยืนยัน"
     ] }
   ];
-  var VIEWS = ["home", "roster", "register", "admin"];
+  var VIEWS = ["home", "roster", "wiki", "register", "admin"];
 
   function slugify(n) { return n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
-  var COUNTRIES = [], BY_SLUG = {};
-  function syncRegions(list) { COUNTRIES = (list || []).map(function (r) { return { slug: r.slug, name: r.name, cont: "area" }; }); BY_SLUG = {}; COUNTRIES.forEach(function (c) { BY_SLUG[c.slug] = c; }); }
+  var COUNTRIES = [];
+  CONT.forEach(function (c) { LISTS[c.key].split("|").sort(function (a, b) { return a.localeCompare(b); }).forEach(function (n) { COUNTRIES.push({ slug: slugify(n), name: n, cont: c.key }); }); });
+  var BY_SLUG = {}; COUNTRIES.forEach(function (c) { BY_SLUG[c.slug] = c; });
 
   function $(id) { return document.getElementById(id); }
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function contLabel() { return ""; }
+  function contLabel(k) { for (var i = 0; i < CONT.length; i++) if (CONT[i].key === k) return CONT[i].label; return k; }
   function fmtAcct(n) { return n.slice(0, 3) + "-" + n.slice(3, 4) + "-" + n.slice(4, 9) + "-" + n.slice(9); }
   function baht(n) { return Number(n).toLocaleString("th-TH") + " บาท"; }
   function fmtDate(v) { try { return new Date(v).toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Bangkok" }); } catch (e) { return String(v || ""); } }
@@ -63,9 +69,9 @@
   }
 
   var S = {
-    aSel: {}, aVis: [], offset: 0, settings: {}, content: {}, taken: {}, approved: [], me: [], admin: false, adminList: [],
-    role: "", perms: [], staffName: "", regions: [], regSig: "", fontSig: "", themeSig: "", brandSig: "", loaded: false, view: "home", tab: "area", q: "", sel: null, busy: false, lastMe: {},
-    rTab: "all", rQ: "", aTab: "all", aQ: "", mineSig: "", edSig: "", heroSig: "", settingsFilled: false,
+    aSel: {}, aVis: [], offset: 0, settings: {}, content: {}, taken: {}, approved: [], me: [], admin: false, role: "", perms: [], staffName: "", adminList: [],
+    loaded: false, view: "home", tab: "africa", q: "", sel: null, busy: false, lastMe: {},
+    rTab: "all", rQ: "", aTab: "all", aQ: "", mineSig: "", themeSig: "", brandSig: "", edSig: "", heroSig: "", settingsFilled: false,
     heroIdx: 0, heroTimer: null, polling: false, pollTimer: null, queue: Promise.resolve(), blobs: {}
   };
   function nowMs() { return Date.now() + S.offset; }
@@ -90,14 +96,15 @@
       var r = await api("/api/state");
       if (r.ok) {
         var d = r.data; S.offset = d.now - Date.now(); S.settings = d.settings || {}; S.content = d.content || {};
-        S.regions = d.regions || []; syncRegions(S.regions); S.taken = d.taken || {}; S.approved = d.approved || []; S.admin = !!d.admin; S.role = d.role || ""; S.perms = d.perms || []; S.staffName = d.staffName || "";
+        S.taken = d.taken || {}; S.approved = d.approved || []; S.admin = !!d.admin; S.role = d.role || ""; S.perms = d.perms || []; S.staffName = d.staffName || "";
         var prev = S.lastMe; S.me = d.me || []; S.lastMe = {};
         S.me.forEach(function (m) { S.lastMe[m.slug] = m; });
-        if (S.loaded) Object.keys(prev).forEach(function (k) { if (!S.lastMe[k] && !prev[k].slipAt) setStatus("พื้นที่ " + prev[k].country + " ไม่ได้อยู่กับคุณแล้ว (หมดเวลาหรือถูกปล่อย) ต้องกรอกและเลือกใหม่", true); });
+        if (S.loaded) Object.keys(prev).forEach(function (k) { if (!S.lastMe[k] && !prev[k].slipAt) setStatus("ประเทศ " + prev[k].country + " ไม่ได้อยู่กับคุณแล้ว (หมดเวลาหรือถูกปล่อย) ต้องกรอกและเลือกใหม่", true); });
         S.loaded = true; $("adminLink").hidden = !S.admin;
         if (can("list") && S.view === "admin") { var l = await api("/api/admin/list"); if (l.ok) S.adminList = l.data.list || []; }
         if (!$("status").dataset.sticky) setStatus("");
         render();
+        if (S.view === "wiki" && !W.draft) loadWiki();
       } else { setStatus("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กำลังลองใหม่...", true); }
     } finally { S.polling = false; scheduleNext(); }
   }
@@ -109,8 +116,10 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 
   /* ---------- derived state ---------- */
-  var STATE_TH = { unpaid: "รอยืนยัน", pending: "รอแอดมินยืนยัน", approved: "ยืนยันแล้ว", rejected: "ไม่ผ่าน" };
-  function chip(st, rej) { return mk("span", "chip " + st, rej ? "ไม่ผ่าน · รอแก้ไข" : STATE_TH[st]); }
+  var STATE_TH = { unpaid: "รอชำระ", pending: "รอตรวจสลิป", approved: "ยืนยันแล้ว", rejected: "สลิปไม่ผ่าน" };
+  var STATE_TH_FREE = { unpaid: "รอตรวจสอบ", pending: "รอตรวจสอบ", approved: "ยืนยันแล้ว", rejected: "ไม่ผ่าน" };
+  function stateTh(st) { return (isFree() ? STATE_TH_FREE : STATE_TH)[st]; }
+  function chip(st, rej) { return mk("span", "chip " + st, rej ? "ไม่ผ่าน · รอแก้ไข" : stateTh(st)); }
   function chFee(ch) { return ch && ch.fee != null && ch.fee !== "" ? ch.fee : (S.settings.fee != null && S.settings.fee !== "" ? S.settings.fee : null); }
   function feeTextFor(ch) { var f = chFee(ch); return f != null ? baht(f) : "ตามที่ทีมงานแจ้ง"; }
   function feeText() { return S.settings.fee != null && S.settings.fee !== "" ? baht(S.settings.fee) : "ตามที่ทีมงานแจ้ง"; }
@@ -208,8 +217,17 @@
     return m;
   }
   function summary(m, rows) { var dl = mk("dl"); rows.forEach(function (r) { dl.appendChild(mk("dt", null, r[0])); dl.appendChild(mk("dd", null, r[1])); }); m.appendChild(dl); }
-  function showResult(m, title, body, ok) {
+  function appendNewsLinks(m) {
+    var ls = getLinks().filter(function (l) { return l.url && /^https?:\/\//i.test(l.url); });
+    if (!ls.length) return;
+    m.appendChild(mk("p", null, "ติดตามข่าวสารต่อได้ที่"));
+    var box = mk("div", "flinks"); box.style.marginBottom = "14px";
+    ls.forEach(function (l) { var a = mk("a", l.live ? "live" : "", l.label || l.url); a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; box.appendChild(a); });
+    m.appendChild(box);
+  }
+  function showResult(m, title, body, ok, links) {
     m.textContent = ""; m.appendChild(mk("h3", null, title)); if (body) m.appendChild(mk("p", null, body));
+    if (links) appendNewsLinks(m);
     var row = mk("div", "row"); row.style.justifyContent = "flex-end";
     var b = mk("button", "btn", ok ? "เรียบร้อย" : "ปิด"); b.type = "button"; b.addEventListener("click", closeModal);
     row.appendChild(b); m.appendChild(row); b.focus();
@@ -225,15 +243,18 @@
     }, true);
   }
 
+  function isFree() { return S.settings.free === true; }
+  // โหมดไม่เก็บค่าสมัคร: เปลี่ยนข้อความกติกา 2 ข้อที่พูดถึงการโอนเงิน
+  var FREE_RULES = { "หลังกดยืนยัน ต้องโอนค่าสมัครและแนบสลิปภายใน 5 นาที ถ้าไม่ทัน ประเทศจะหลุดทันทีและต้องกรอกใหม่": "ไม่เก็บค่าสมัคร หลังกดยืนยันไม่ต้องโอนเงิน ทีมงานจะตรวจสอบใบสมัครของคุณ", "ชื่อจะขึ้นในทำเนียบผู้สมัครหลังทีมงานยืนยันการชำระแล้ว": "ชื่อจะขึ้นในทำเนียบผู้สมัครหลังทีมงานตรวจสอบและยืนยันแล้ว" };
   function renderRules(host) {
     host.textContent = "";
     RULES.forEach(function (g) {
       var d = mk("div"); d.appendChild(mk("h3", null, g.h)); var ul = mk("ul");
-      g.items.forEach(function (it) { ul.appendChild(mk("li", typeof it === "string" ? "" : "key", typeof it === "string" ? it : it.key)); });
+      g.items.forEach(function (it) { var tx = typeof it === "string" ? it : it.key; if (isFree() && FREE_RULES[tx]) tx = FREE_RULES[tx]; ul.appendChild(mk("li", typeof it === "string" ? "" : "key", tx)); });
       d.appendChild(ul); host.appendChild(d);
     });
   }
-  function defaultPayments() { return [{ name: BANK.bank, no: "", holder: "", note: "ทีมงานจะแจ้งช่องทางชำระเงินให้ทราบ", qr: "", logo: "" }]; }
+  function defaultPayments() { return [{ name: BANK.bank, no: "071-1-73979-3", holder: BANK.holder, note: "", qr: "", logo: "" }]; }
   function getPayments() { var p = S.content && S.content.payments; return p && p.length ? p : defaultPayments(); }
   var payPick = 0;
   function payCard(ch, showNote) {
@@ -306,11 +327,30 @@
     document.querySelectorAll("#heroStage .slide").forEach(function (el, k) { el.classList.toggle("on", k === i); });
     document.querySelectorAll("#heroDots button").forEach(function (el, k) { el.setAttribute("aria-current", String(k === i)); });
   }
+  function renderHall() {
+    var items = (S.content.hall || []).filter(function (x) { return x && x.asset; }), host = $("hall");
+    host.textContent = "";
+    $("hallSec").hidden = !items.length && !can("content");
+    $("hallHint").hidden = !!items.length || !can("content");
+    host.className = "hall" + (items.length >= 3 ? " many" : "");
+    items.forEach(function (it) {
+      var f = mk("figure", "hcard"), im = mk("img"); im.alt = it.name || "ผู้ชนะ"; im.src = imgUrl(it.asset); im.loading = "lazy"; f.appendChild(im);
+      if (it.name || it.title || it.tiktok) {
+        var c = mk("figcaption"); if (it.name) c.appendChild(mk("span", "hn", it.name)); if (it.title) c.appendChild(mk("span", "ht", it.title));
+        if (it.tiktok && /^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(it.tiktok)) {
+          var m = it.tiktok.match(/\/(@[^\/?#]+)/), lk = mk("a", "htk", "TikTok" + (m ? " " + m[1] : ""));
+          lk.href = it.tiktok; lk.target = "_blank"; lk.rel = "noopener noreferrer"; c.appendChild(lk);
+        }
+        f.appendChild(c);
+      }
+      host.appendChild(f);
+    });
+  }
   function personCard(c) {
     var li = mk("li", "person" + (mineOf(c.slug) ? " me" : ""));
     var pic = mk("div", "pic"); pic.appendChild(picEl(c.photoId, "รูปของ " + c.fullName)); li.appendChild(pic);
     var m = mk("div", "meta");
-    m.appendChild(mk("div", "c", c.country)); m.appendChild(mk("div", "nm", c.fullName));
+    m.appendChild(mk("div", "c", c.country)); m.appendChild(mk("div", "nm", c.fullName)); m.appendChild(mk("div", "u", contLabel(c.continent)));
     m.appendChild(chip("approved")); li.appendChild(m); return li;
   }
   var FIG_URL = "data:image/png;base64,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";
@@ -340,11 +380,21 @@
       });
       ic.appendChild(row);
     } else {
-      var cnt = Math.max(0, Math.min(60, x.count | 0)), g = mk("div", "stg-grid");
+      var segs = (x.segments || []).filter(function (s) { return s.count > 0; }), cnt = Math.max(0, Math.min(60, x.count | 0)), g = mk("div", "stg-grid");
+      if (segs.length) cnt = Math.min(60, segs.reduce(function (t, s) { return t + s.count; }, 0));
       var per = x.perRow > 0 ? Math.min(30, x.perRow) : (window.innerWidth >= 700 ? Math.min(cnt, 12) : 0);
       if (per > 0) { g.style.gridTemplateColumns = "repeat(" + per + ", var(--iw))"; g.style.width = "auto"; ic.style.flex = "0 0 auto"; }
-      for (var i = 0; i < cnt; i++) g.appendChild(figEl());
-      if (cnt) ic.appendChild(g);
+      if (segs.length) {
+        segs.forEach(function (sg) {
+          var tier = mk("div", "stg-tier"), tg = mk("div", "stg-grid");
+          tg.style.gridTemplateColumns = "repeat(" + Math.min(sg.count, per > 0 ? per : 30) + ", var(--iw))"; tg.style.width = "auto";
+          for (var j = 0; j < sg.count && j < 30; j++) tg.appendChild(figEl());
+          tier.appendChild(tg); if (sg.label) tier.appendChild(mk("div", "stg-tl", sg.label)); ic.appendChild(tier);
+        });
+      } else {
+        for (var i = 0; i < cnt; i++) g.appendChild(figEl());
+        if (cnt) ic.appendChild(g);
+      }
     }
     if (x.sub) ic.appendChild(mk("div", "stg-sub", x.sub));
     if (ic.childNodes.length) mid.appendChild(ic);
@@ -358,19 +408,20 @@
     st.appendChild(mid); host.appendChild(st);
     if (x.note || !last) host.appendChild(mk("div", x.note ? "stg-sep has" : "stg-sep", x.note || ""));
   }
-  var DEF_PRIZES = [{ title: "MISS MOOHONG USA", text: "ได้รับสิทธิ์เป็นตัวแทนประเทศเจ้าภาพไปประกวดต่อที่ 3rd Miss Moohong ถ้าผู้ชนะไม่รับสิทธิ์ สิทธิ์จะลดลงมาตามลำดับผู้ชนะ" }];
+  var DEF_PRIZES = [{ title: "MISS MOOHONG", text: "เงิน 1,000 บาท และ Platinum Hongpass 1 เดือน มูลค่า 799 บาท" }, { title: "1ST RUNNER UP", text: "Platinum Hongpass 1 เดือน มูลค่า 799 บาท" }, { title: "2ND RUNNER UP", text: "Gold Hongpass 1 เดือน มูลค่า 399 บาท" }, { title: "TOP 5", text: "Gold Hongpass 5 สิทธิ์ มูลค่า 149 บาท" }, { title: "TOP 10", text: "Gold Hongpass 2 สิทธิ์ มูลค่า 59 บาท" }];
   function getPrizes() { var i = S.content && S.content.info; return i && Array.isArray(i.prizes) ? i.prizes : DEF_PRIZES; }
   function pz(x, k) { return x[k]; }
   function renderInfo() {
-    var info = S.content.info || {}, f = (info.format || []).filter(function (x) { return x.label || x.count || x.pill; }), s = (info.schedule || []).filter(function (x) { return x.when || x.title || x.text; });
+    var info = S.content.info || {}, f = (info.format || []).filter(function (x) { return x.label || x.count || x.pill; });
+    var sch = (info.schedule || []).filter(function (x) { return x.when || x.title || x.text; });
     var pr = getPrizes().filter(function (x) { return x.title || x.text; });
-    $("infoSec").hidden = !f.length && !s.length && !pr.length; $("prizeSec").hidden = !pr.length;
-    var pl = $("prizeList"); pl.textContent = ""; pr.forEach(function (x) { var li = mk("li"); li.appendChild(mk("div", "pt", pz(x, "title"))); li.appendChild(mk("div", "px", pz(x, "text"))); pl.appendChild(li); }); $("fmtSec").hidden = !f.length; $("schSec").hidden = !s.length;
+    $("infoSec").hidden = !f.length && !sch.length && !pr.length; $("prizeSec").hidden = !pr.length;
+    var pl = $("prizeList"); pl.textContent = ""; pr.forEach(function (x) { var li = mk("li"); li.appendChild(mk("div", "pt", pz(x, "title"))); li.appendChild(mk("div", "px", pz(x, "text"))); pl.appendChild(li); }); $("fmtSec").hidden = !f.length; $("schSec").hidden = !sch.length;
     var fl = $("fmtList"); fl.textContent = ""; var fin = mk("div", "fmt-inner"); fl.appendChild(fin); f.forEach(function (x, i) { renderStage(fin, x, i === f.length - 1); });
     var tp = $("fmtTop"), ft = String(info.formatTitle || "").trim(); tp.hidden = !ft; tp.textContent = ""; if (ft) { var pi = ft.indexOf("+"); if (pi >= 0) { tp.appendChild(document.createTextNode(ft.slice(0, pi).trim())); tp.appendChild(starEl()); tp.appendChild(mk("b", null, ft.slice(pi + 1).trim())); } else tp.appendChild(document.createTextNode(ft)); }
     var sl = $("schList"); sl.textContent = "";
     var groups = [];
-    s.forEach(function (x) { var l = groups[groups.length - 1]; if (l && x.when && l.when === x.when) l.items.push(x); else groups.push({ when: x.when, items: [x] }); });
+    sch.forEach(function (x) { var l = groups[groups.length - 1]; if (l && x.when && l.when === x.when) l.items.push(x); else groups.push({ when: x.when, items: [x] }); });
     groups.forEach(function (gp) {
       var li = mk("li"); if (gp.when) li.appendChild(mk("div", "w", gp.when));
       gp.items.forEach(function (x) {
@@ -383,15 +434,22 @@
     });
   }
   function renderHome() {
-    renderHero(); renderInfo();
+    renderHero(); renderHall(); renderInfo();
     var note = S.settings.note; $("homeNote").hidden = !note; if (note) $("homeNote").textContent = note;
     var list = S.approved.slice(-8).reverse(), host = $("homePeople"); host.textContent = "";
     list.forEach(function (c) { host.appendChild(personCard(c)); });
     $("homeEmpty").hidden = list.length > 0;
   }
   function renderRoster() {
+    var all = S.approved;
+    makeTabs($("rTabs"), [{ key: "all", label: "ทั้งหมด", sub: all.length }].concat(CONT.map(function (c) {
+      return { key: c.key, label: c.label, sub: all.filter(function (x) { return x.continent === c.key; }).length };
+    })), S.rTab, function (k) { S.rTab = k; renderRoster(); });
     var q = S.rQ.trim().toLowerCase();
-    var list = S.approved.filter(function (c) { return !q || (c.country + " " + c.fullName).toLowerCase().indexOf(q) !== -1; }).sort(function (x, y) { return x.country.localeCompare(y.country, "en"); });
+    var list = all.filter(function (c) {
+      if (S.rTab !== "all" && c.continent !== S.rTab) return false;
+      return !q || (c.country + " " + c.fullName).toLowerCase().indexOf(q) !== -1;
+    }).sort(function (x, y) { return x.country.localeCompare(y.country, "th"); });
     var host = $("rPeople"); host.textContent = ""; list.forEach(function (c) { host.appendChild(personCard(c)); });
     $("rEmpty").hidden = list.length > 0;
   }
@@ -399,14 +457,23 @@
   /* ---------- REGISTER ---------- */
   var photoFile = null;
   function renderConts() {
-    var total = COUNTRIES.length, taken = 0; COUNTRIES.forEach(function (x) { if (S.taken[x.slug]) taken++; });
-    $("conts").textContent = "ว่าง " + (total - taken) + " / " + total + " พื้นที่";
+    var host = $("conts"); host.textContent = "";
+    var imgs = S.content.continents || {};
+    CONT.forEach(function (c) {
+      var total = 0, taken = 0;
+      COUNTRIES.forEach(function (x) { if (x.cont === c.key) { total++; if (S.taken[x.slug]) taken++; } });
+      var b = mk("button", "cont"); b.type = "button"; b.setAttribute("aria-pressed", String(S.tab === c.key && !S.q.trim()));
+      if (imgs[c.key]) { var im = mk("img"); im.alt = ""; im.src = imgUrl(imgs[c.key]); b.appendChild(im); }
+      var lb = mk("div", "lb"); lb.appendChild(mk("b", null, c.label)); lb.appendChild(mk("span", null, "ว่าง " + (total - taken) + " / " + total)); b.appendChild(lb);
+      b.addEventListener("click", function () { S.tab = c.key; S.q = ""; $("q").value = ""; renderRegisterBoard(); });
+      host.appendChild(b);
+    });
   }
   function renderRegisterBoard() {
     renderConts();
     var host = $("grid"); host.textContent = "";
     var q = S.q.trim().toLowerCase(), open = isOpen();
-    var list = COUNTRIES.filter(function (c) { return !q || c.name.toLowerCase().indexOf(q) !== -1; });
+    var list = COUNTRIES.filter(function (c) { return q ? c.name.toLowerCase().indexOf(q) !== -1 : c.cont === S.tab; });
     $("noMatch").hidden = list.length > 0;
     list.forEach(function (c) {
       var t = S.taken[c.slug], li = mk("li");
@@ -418,7 +485,7 @@
       } else {
         var b = mk("button", "tile"); b.type = "button"; b.setAttribute("aria-pressed", String(S.sel === c.slug));
         b.disabled = !S.loaded || !open;
-        b.appendChild(mk("span", "n", c.name)); b.appendChild(mk("span", "w", "ว่าง"));
+        b.appendChild(mk("span", "n", c.name)); b.appendChild(mk("span", "w", q ? contLabel(c.cont) : "ว่าง"));
         b.addEventListener("click", function () { S.sel = S.sel === c.slug ? null : c.slug; renderRegisterBoard(); renderDock(); });
         li.appendChild(b);
       }
@@ -429,7 +496,8 @@
   function dockProblem(c) {
     if (!c) return "";
     var mine = myClaims();
-    if (mine.length >= 1) return "คุณลงสมัครไปแล้ว 1 พื้นที่ (สมัครได้คนละ 1 พื้นที่)";
+    if (mine.length >= 2) return "คุณลงสมัครครบ 2 ทวีปแล้ว";
+    if (mine.some(function (m) { return m.continent === c.cont; })) return "ลงแข่งขันได้ทวีปละ 1 ประเทศ เลือกทวีปอื่นสำหรับใบสมัครที่ 2";
     return "";
   }
   function renderDock() {
@@ -439,10 +507,10 @@
     $("dock").hidden = !(c && S.view === "register" && open);
     $("dockMsg").hidden = !prob; $("dockMsg").textContent = prob;
     $("goBtn").disabled = !open || !!prob;
-    if (c) { $("dockName").textContent = c.name; $("dockCont").textContent = ""; }
+    if (c) { $("dockName").textContent = c.name; $("dockCont").textContent = contLabel(c.cont); }
   }
   function mineSignature() {
-    return JSON.stringify(S.me.map(function (m) { return [m.slug, m.photoId || "", m.slipAt || 0, m.expiresAt || 0, m.state, (m.slip || {}).imageId || "", m.note || "", JSON.stringify(m.reject || 0), m.fullName, S.settings.fee, JSON.stringify((S.content && S.content.payments) || 0)]; }));
+    return JSON.stringify(S.me.map(function (m) { return [m.slug, m.photoId || "", m.slipAt || 0, m.expiresAt || 0, m.state, (m.slip || {}).imageId || "", m.note || "", JSON.stringify(m.reject || 0), m.fullName, S.settings.fee, S.settings.free, JSON.stringify((S.content && S.content.payments) || 0)]; }));
   }
   function renderMine(force) {
     $("mineSec").hidden = S.me.length === 0;
@@ -452,7 +520,7 @@
     S.me.forEach(function (m) {
       var card = mk("div", "card"), top = mk("div", "top"); top.appendChild(picEl(m.photoId, "รูปของ " + m.fullName));
       var b = mk("div", "b");
-      b.appendChild(mk("div", "c", m.country)); b.appendChild(mk("div", "s", m.fullName + " · " + m.username));
+      b.appendChild(mk("div", "c", m.country)); b.appendChild(mk("div", "s", contLabel(m.continent))); b.appendChild(mk("div", "s", m.fullName + " · " + m.username));
       if (!m.photoId && !m.reject) {
         var lab = mk("label", "btn ghost sm", "อัปโหลดรูปโปรไฟล์"); lab.style.cursor = "pointer"; lab.style.marginTop = "6px";
         var inp = mk("input"); inp.type = "file"; inp.accept = "image/png,image/jpeg,image/webp"; inp.style.display = "none";
@@ -462,45 +530,6 @@
       top.appendChild(b); card.appendChild(top); if (m.reject) { card.classList.add("needfix"); card.appendChild(rejectBox(m)); } card.appendChild(payPanel(m)); host.appendChild(card);
     });
     updateTimers();
-  }
-  function payPanelOld(m) {
-    var st = m.state, slip = m.slip;
-    var p = mk("div", "pay"), h = mk("h4"); h.appendChild(document.createTextNode("ค่าสมัคร ")); h.appendChild(chip(st, m.reject)); p.appendChild(h);
-    if (st === "unpaid") {
-      var t = mk("div", "timer"); t.dataset.slug = m.slug;
-      t.appendChild(mk("div", "tm", mmss(m.expiresAt - nowMs()))); t.appendChild(mk("div", "tx", "โอนและแนบสลิปให้ทันเวลา ถ้าหมดเวลา พื้นที่จะหลุดทันทีและต้องกรอกใหม่")); p.appendChild(t);
-    }
-    if (slip) {
-      var row = mk("div", "row"), th = secureImg(slip.imageId, "สลิปของคุณ", "slipthumb");
-      th.addEventListener("click", function () { lightbox("สลิปของคุณ", secureBlobUrl(slip.imageId)); });
-      row.appendChild(th); row.appendChild(mk("span", "hint", "ส่งเมื่อ " + fmtDate(slip.uploadedAt))); p.appendChild(row);
-    }
-    if (m.reject) { p.appendChild(mk("div", "hint", "ส่งสลิปแล้ว หลังแก้ไขตามด้านบน ทีมงานจะตรวจใหม่อัตโนมัติ")); return p; }
-    if (st === "approved") { p.appendChild(mk("div", "hint", "ทีมงานยืนยันการชำระแล้ว ชื่อของคุณขึ้นในทำเนียบผู้สมัครแล้ว")); return p; }
-    if (st === "pending") p.appendChild(mk("div", "hint", "ทีมงานกำลังตรวจสลิป ถ้าส่งผิดไฟล์ ส่งใหม่ได้ด้านล่าง"));
-    if (st === "rejected") p.appendChild(mk("div", "notice warn", "สลิปไม่ผ่าน" + (m.note ? ": " + m.note : "") + " กรุณาส่งสลิปใหม่"));
-    var amtId = "amt-" + m.slug, fileId = "slip-" + m.slug, autoFee = "";
-    p.appendChild(bankBox(function (f) {
-      var el = document.getElementById(amtId), v = f != null ? String(f) : "";
-      if (el && (el.value === "" || el.value === autoFee)) el.value = v;
-      autoFee = v;
-    }));
-    var f1 = mk("div", "field"), l1 = mk("label", null, "จำนวนเงินที่โอน (บาท)"); l1.htmlFor = amtId;
-    var amt = mk("input", "input"); amt.id = amtId; amt.type = "number"; amt.min = "0"; amt.inputMode = "numeric";
-    if (autoFee) amt.value = autoFee;
-    f1.appendChild(l1); f1.appendChild(amt); p.appendChild(f1);
-    var f2 = mk("div", "field"), l2 = mk("label", "drop"); l2.htmlFor = fileId;
-    var tx = mk("span", "t", "เลือกรูปสลิป (png, jpg, webp)"), fi = mk("input"); fi.type = "file"; fi.id = fileId; fi.accept = "image/png,image/jpeg,image/webp";
-    fi.addEventListener("change", function () { tx.textContent = fi.files[0] ? fi.files[0].name : "เลือกรูปสลิป (png, jpg, webp)"; });
-    l2.appendChild(mk("span", "ph", "✦")); l2.appendChild(tx); l2.appendChild(fi);
-    var er = mk("div", "err"); f2.appendChild(l2); f2.appendChild(er); p.appendChild(f2);
-    var send = mk("button", "btn", st === "unpaid" ? "ส่งสลิป" : "ส่งสลิปใหม่"); send.type = "button"; send.style.alignSelf = "flex-start";
-    send.addEventListener("click", function () {
-      var f = fi.files[0], e = checkFile(f); if (e) { er.textContent = e; return; }
-      er.textContent = ""; sendSlip(m.slug, f, amt.value, send, er);
-    });
-    p.appendChild(send);
-    return p;
   }
   function rejectBox(m) {
     var rj = m.reject, bx = mk("div", "rejbox"), needFull = rj.reasons.indexOf("realname") >= 0 && !String(m.fullName || "").trim(); bx.appendChild(mk("h4", null, "ใบสมัครของคุณไม่ผ่าน ต้องแก้ไข"));
@@ -546,8 +575,52 @@
     return bx;
   }
   function payPanel(m) {
-    var st = m.state === "approved" ? "approved" : "pending", p = mk("div", "pay"), h = mk("h4"); h.appendChild(document.createTextNode("สถานะ ")); h.appendChild(chip(st)); p.appendChild(h);
-    p.appendChild(mk("div", "hint", st === "approved" ? "ทีมงานยืนยันแล้ว ชื่อของคุณขึ้นในทำเนียบผู้สมัครแล้ว" : "ส่งใบสมัครแล้ว รอทีมงานตรวจและกดยืนยัน ชื่อจะขึ้นในทำเนียบหลังยืนยัน")); return p;
+    var st = m.state, slip = m.slip;
+    if (isFree() && !slip) {
+      // ไม่เก็บค่าสมัคร: ไม่มีขั้นโอนเงิน/สลิป แสดงแค่สถานะการตรวจ
+      var fp = mk("div", "pay"), fh = mk("h4"); fh.appendChild(document.createTextNode("สถานะใบสมัคร ")); fh.appendChild(chip(st, m.reject)); fp.appendChild(fh);
+      if (m.reject) fp.appendChild(mk("div", "hint", "หลังแก้ไขตามด้านบน ทีมงานจะตรวจใหม่อัตโนมัติ"));
+      else if (st === "approved") fp.appendChild(mk("div", "hint", "ทีมงานยืนยันแล้ว ชื่อของคุณขึ้นในทำเนียบผู้สมัครแล้ว"));
+      else if (st === "rejected") fp.appendChild(mk("div", "notice warn", "ใบสมัครไม่ผ่าน" + (m.note ? ": " + m.note : "") + " กรุณาติดต่อทีมงาน"));
+      else fp.appendChild(mk("div", "hint", "ไม่ต้องชำระค่าสมัคร ทีมงานกำลังตรวจสอบใบสมัครของคุณ"));
+      return fp;
+    }
+    var p = mk("div", "pay"), h = mk("h4"); h.appendChild(document.createTextNode("ค่าสมัคร ")); h.appendChild(chip(st, m.reject)); p.appendChild(h);
+    if (st === "unpaid") {
+      var t = mk("div", "timer"); t.dataset.slug = m.slug;
+      t.appendChild(mk("div", "tm", mmss(m.expiresAt - nowMs()))); t.appendChild(mk("div", "tx", "โอนและแนบสลิปให้ทันเวลา ถ้าหมดเวลา ประเทศจะหลุดทันทีและต้องกรอกใหม่")); p.appendChild(t);
+    }
+    if (slip) {
+      var row = mk("div", "row"), th = secureImg(slip.imageId, "สลิปของคุณ", "slipthumb");
+      th.addEventListener("click", function () { lightbox("สลิปของคุณ", secureBlobUrl(slip.imageId)); });
+      row.appendChild(th); row.appendChild(mk("span", "hint", "ส่งเมื่อ " + fmtDate(slip.uploadedAt))); p.appendChild(row);
+    }
+    if (m.reject) { p.appendChild(mk("div", "hint", "ส่งสลิปแล้ว หลังแก้ไขตามด้านบน ทีมงานจะตรวจใหม่อัตโนมัติ")); return p; }
+    if (st === "approved") { p.appendChild(mk("div", "hint", "ทีมงานยืนยันการชำระแล้ว ชื่อของคุณขึ้นในทำเนียบผู้สมัครแล้ว")); return p; }
+    if (st === "pending") { p.appendChild(mk("div", "hint", "ส่งสลิปแล้ว ทีมงานกำลังตรวจสอบ ไม่สามารถส่งสลิปใหม่ได้ หากส่งผิดให้ติดต่อทีมงาน")); return p; }
+    if (st === "rejected") p.appendChild(mk("div", "notice warn", "สลิปไม่ผ่าน" + (m.note ? ": " + m.note : "") + " กรุณาส่งสลิปใหม่"));
+    var amtId = "amt-" + m.slug, fileId = "slip-" + m.slug, autoFee = "";
+    p.appendChild(bankBox(function (f) {
+      var el = document.getElementById(amtId), v = f != null ? String(f) : "";
+      if (el && (el.value === "" || el.value === autoFee)) el.value = v;
+      autoFee = v;
+    }));
+    var f1 = mk("div", "field"), l1 = mk("label", null, "จำนวนเงินที่โอน (บาท)"); l1.htmlFor = amtId;
+    var amt = mk("input", "input"); amt.id = amtId; amt.type = "number"; amt.min = "0"; amt.inputMode = "numeric";
+    if (autoFee) amt.value = autoFee;
+    f1.appendChild(l1); f1.appendChild(amt); p.appendChild(f1);
+    var f2 = mk("div", "field"), l2 = mk("label", "drop"); l2.htmlFor = fileId;
+    var tx = mk("span", "t", "เลือกรูปสลิป (png, jpg, webp)"), fi = mk("input"); fi.type = "file"; fi.id = fileId; fi.accept = "image/png,image/jpeg,image/webp";
+    fi.addEventListener("change", function () { tx.textContent = fi.files[0] ? fi.files[0].name : "เลือกรูปสลิป (png, jpg, webp)"; });
+    l2.appendChild(mk("span", "ph", "✦")); l2.appendChild(tx); l2.appendChild(fi);
+    var er = mk("div", "err"); f2.appendChild(l2); f2.appendChild(er); p.appendChild(f2);
+    var send = mk("button", "btn", st === "unpaid" ? "ส่งสลิป" : "ส่งสลิปใหม่"); send.type = "button"; send.style.alignSelf = "flex-start";
+    send.addEventListener("click", function () {
+      var f = fi.files[0], e = checkFile(f); if (e) { er.textContent = e; return; }
+      er.textContent = ""; sendSlip(m.slug, f, amt.value, send, er);
+    });
+    p.appendChild(send);
+    return p;
   }
   async function sendSlip(slug, file, amount, btn, er) {
     btn.disabled = true; btn.textContent = "กำลังส่ง...";
@@ -555,7 +628,7 @@
       var blob = await compress(file, 1600);
       var fd = new FormData(); fd.append("slug", slug); if (amount) fd.append("amount", amount); fd.append("slip", blob, "slip.webp");
       var r = await api("/api/slip", { method: "POST", form: fd });
-      if (!r.ok) { btn.disabled = false; btn.textContent = "ส่งสลิป"; er.textContent = r.data.message || "ส่งสลิปไม่สำเร็จ ลองอีกครั้ง"; if (r.status === 410) poll(); return; }
+      if (!r.ok) { btn.disabled = false; btn.textContent = "ส่งสลิป"; er.textContent = r.data.message || "ส่งสลิปไม่สำเร็จ ลองอีกครั้ง"; if (r.status === 410 || r.status === 409) poll(); return; }
       setStatus(""); S.mineSig = ""; await poll();
     } catch (e) { btn.disabled = false; btn.textContent = "ส่งสลิป"; er.textContent = "ย่อรูปไม่สำเร็จ ลองรูปอื่น"; }
   }
@@ -592,19 +665,20 @@
     else if (/\s/.test(fn1)) bad("f-name", "e-name", "ช่องชื่อใส่ได้คำเดียว ส่วนที่เหลือใส่ในช่องนามสกุล");
     var fe = checkFile(photoFile); if (fe) bad("f-photo", "e-photo", fe);
     var c = S.sel && BY_SLUG[S.sel];
-    if (!c) { setStatus("เลือกพื้นที่ก่อน", true); ok = false; }
+    if (!c) { setStatus("เลือกประเทศก่อน", true); ok = false; }
     else if (dockProblem(c)) { ok = false; }
+    else if (fn1 && ln1 && S.me.some(function (m) { return firstName(m.fullName) === firstName(name); })) bad("f-name", "e-name", "ลง 2 ทวีป ต้องใช้ชื่อจริงไม่ซ้ำกับใบสมัครแรก");
     if (first && first.scrollIntoView) first.scrollIntoView({ block: "center", behavior: "smooth" });
     return ok ? { username: u, fullName: name, country: c } : null;
   }
   function openConfirm(v) {
     modal(function (m) {
       m.appendChild(mk("h3", null, "ยืนยันเลือก " + v.country.name + "?"));
-      summary(m, [["พื้นที่", v.country.name], ["Username", v.username], ["ชื่อที่ใช้ประกวด", v.fullName], ["รูป", photoFile ? photoFile.name : "ไม่ได้แนบ"]]);
-      m.appendChild(mk("div", "lock", "เมื่อกดยืนยัน พื้นที่นี้ถูกล็อกให้คุณทันที (ไม่มีค่าสมัคร) แล้วรอทีมงานตรวจและกดยืนยันก่อนชื่อจะขึ้นทำเนียบ แก้ไขภายหลังไม่ได้ กรุณาตรวจให้เรียบร้อย"));
+      summary(m, [["ประเทศ", v.country.name], ["ทวีป", contLabel(v.country.cont)], ["Username", v.username], ["ชื่อที่ใช้ประกวด", v.fullName], ["รูป", photoFile ? photoFile.name : "ไม่ได้แนบ"], ["ค่าสมัคร", isFree() ? "ฟรี" : feeText()]]);
+      m.appendChild(mk("div", "lock", isFree() ? "เมื่อกดยืนยัน ประเทศนี้ถูกล็อกให้คุณทันที ไม่ต้องโอนเงิน ทีมงานจะตรวจสอบใบสมัครของคุณ" : "เมื่อกดยืนยัน ประเทศนี้ถูกล็อกให้คุณทันที และมีเวลา 5 นาทีในการโอนค่าสมัครพร้อมแนบสลิป ถ้าไม่ทัน ประเทศจะหลุดทันทีและต้องกรอกใหม่"));
       var row = mk("div", "row"); row.style.justifyContent = "flex-end";
       var cancel = mk("button", "btn ghost", "กลับไปแก้"); cancel.type = "button"; cancel.addEventListener("click", closeModal);
-      var go = mk("button", "btn", "ยืนยัน ลงทะเบียน"); go.type = "button"; go.addEventListener("click", function () { runClaim(m, v, go, cancel); });
+      var go = mk("button", "btn", "ยืนยัน จองเลย"); go.type = "button"; go.addEventListener("click", function () { runClaim(m, v, go, cancel); });
       row.appendChild(cancel); row.appendChild(go); m.appendChild(row);
     });
   }
@@ -617,12 +691,12 @@
       var r = await api("/api/claim", { method: "POST", form: fd });
       if (!r.ok) {
         S.sel = null; await poll(); renderDock();
-        showResult(m, r.data.error === "taken" ? "พื้นที่นี้ถูกจองไปแล้ว" : "จองไม่สำเร็จ", r.data.error === "taken" ? "มีคนกดยืนยันก่อนคุณเสี้ยววินาที เลือกพื้นที่อื่นที่ยังว่างได้เลย" : (r.data.message || "ลองกดยืนยันอีกครั้ง"), false);
+        showResult(m, r.data.error === "taken" ? "ประเทศนี้ถูกจองไปแล้ว" : "จองไม่สำเร็จ", r.data.error === "taken" ? "มีคนกดยืนยันก่อนคุณเสี้ยววินาที เลือกประเทศอื่นที่ยังว่างได้เลย" : (r.data.message || "ลองกดยืนยันอีกครั้ง"), false);
         return;
       }
       S.sel = null; photoFile = null; $("photo").value = ""; $("firstname").value = ""; $("lastname").value = ""; updatePhotoUi(); setStatus("");
       S.mineSig = ""; await poll(); renderDock();
-      showResult(m, "ส่งใบสมัคร " + v.country.name + " แล้ว", "รอทีมงานตรวจและกดยืนยัน ชื่อจะขึ้นในทำเนียบหลังยืนยัน ถ้ายังไม่ได้แนบรูปโปรไฟล์ อัปโหลดได้ในใบสมัครของคุณ", true);
+      showResult(m, "จอง " + v.country.name + " สำเร็จ", isFree() ? "ประเทศนี้เป็นของคุณแล้ว ไม่ต้องโอนเงิน ทีมงานจะตรวจสอบและยืนยันใบสมัครให้ ดูสถานะในใบสมัครของคุณ" : "ตอนนี้โอนค่าสมัครและแนบสลิปภายใน 5 นาที ดูนาฬิกานับถอยหลังในใบสมัครของคุณ ถ้าไม่ทัน ประเทศจะหลุดทันที", true, true);
       setTimeout(function () { var s = $("mineSec"); if (s.scrollIntoView) s.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300);
     } catch (e) {
       showResult(m, "จองไม่สำเร็จ", "ย่อรูปหรือส่งข้อมูลไม่สำเร็จ ลองใหม่อีกครั้งหรือเปลี่ยนรูป", false);
@@ -717,7 +791,8 @@
     host.appendChild(wrap);
   }
   function getInfo() { var i = S.content.info || {}; return { formatTitle: i.formatTitle || "", format: i.format || [], schedule: i.schedule || [] }; }
-  function saveInfo(fn) { return edit(function (x) { x.info = x.info || { format: [], schedule: [] }; if (!x.info.prizes) x.info.prizes = DEF_PRIZES.map(function (l) { return { title: l.title, text: l.text }; }); if (!x.info.links) x.info.links = DEF_LINKS.map(function (l) { return { label: l.label, url: l.url, live: !!l.live }; }); x.info.format = x.info.format || []; x.info.schedule = x.info.schedule || []; fn(x.info); }); }
+  function saveInfo(fn) { return edit(function (x) { x.info = x.info || {}; if (!x.info.prizes) x.info.prizes = DEF_PRIZES.map(function (l) { return { title: l.title, text: l.text }; }); if (!x.info.links) x.info.links = DEF_LINKS.map(function (l) { return { label: l.label, url: l.url, live: !!l.live }; }); x.info.format = x.info.format || []; x.info.schedule = x.info.schedule || []; fn(x.info); }); }
+  function lines(v) { return String(v || "").split("\n").map(function (s) { return s.trim(); }).filter(Boolean); }
   function prizesEditor(host) {
     var wrap = mk("div"); wrap.appendChild(mk("div", "sub-h", "PRIZES & PERKS (รางวัลและสิทธิพิเศษ)"));
     wrap.appendChild(mk("div", "hint", "แสดงบนหน้าแรก ช่องภาษาอังกฤษไม่บังคับ (ถ้าเว้นว่าง โหมด EN จะใช้ข้อความไทย) แก้แล้วคลิกออกจากช่อง ระบบบันทึกให้อัตโนมัติ"));
@@ -742,10 +817,10 @@
   }
   function infoEditor(host) {
     var g = getInfo(), wrap = mk("div");
-    wrap.appendChild(mk("div", "sub-h", "รูปแบบการแข่งขัน (กรอบหน้าแรก)"));
-    var ft = mk("input", "input"); ft.value = g.formatTitle || ""; ft.placeholder = "หัวกรอบ เช่น MISS HOST 2026 + FORMAT (เครื่องหมาย + จะกลายเป็นดาว)"; ft.setAttribute("aria-label", "หัวกรอบ"); ft.style.marginTop = "8px";
+    wrap.appendChild(mk("div", "sub-h", "รูปแบบการแข่งขัน (ใต้ HALL OF FAME)"));
+    wrap.appendChild(mk("div", "hint", "แถวไอคอนแต่ละรอบ ปรับจำนวนคนได้ และแบ่งสีตามทวีปได้ แก้แล้วคลิกออกจากช่อง ระบบบันทึกให้อัตโนมัติ ถ้าไม่ใส่อะไร หัวข้อนี้จะไม่แสดง"));
+    var ft = mk("input", "input"); ft.value = g.formatTitle; ft.placeholder = "หัวกรอบ เช่น MISS MOOHONG + FORMAT (เครื่องหมาย + จะกลายเป็นดาว)"; ft.setAttribute("aria-label", "หัวข้อ"); ft.style.marginTop = "8px";
     ft.addEventListener("change", function () { saveInfo(function (x) { x.formatTitle = ft.value.trim(); }); }); wrap.appendChild(ft);
-    wrap.appendChild(mk("div", "hint", "แสดงเป็นรูปไอคอนใต้ภาพสไลด์ (รอบละหนึ่งแถว) ปรับจำนวนคนได้ แก้แล้วคลิกออกจากช่อง ระบบบันทึกให้อัตโนมัติ ถ้าไม่มีรายการ หัวข้อนี้จะไม่แสดง"));
     var list = mk("div"); list.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:10px";
     g.format.forEach(function (r, i) {
       var c = mk("div", "gcard");
@@ -760,6 +835,9 @@
       k.addEventListener("change", function () { saveInfo(function (x) { x.format[i].kind = k.value; }); }); c.appendChild(k);
       c.appendChild(fld(r.kind === "podium" ? "จำนวนรองอันดับ (ไม่รวมผู้ชนะ)" : "จำนวนคน (ไอคอน)", r.count != null ? r.count : 0, "count", "จำนวนคน", true));
       if (r.kind !== "podium") c.appendChild(fld("ไอคอนต่อ 1 แถว (0 = แถวเดียว) เช่น 10", r.perRow || 0, "perRow", "ไอคอนต่อแถว", true));
+      var sg = mk("textarea", "input"); sg.value = (r.segments || []).map(function (s) { return s.label + ":" + s.count; }).join("\n"); sg.placeholder = "แบ่งเป็นชั้น (ไม่บังคับ) 1 บรรทัด = ชื่อที่จะแสดงใต้ชั้น:จำนวนไอคอน เช่น\nAFRICA:3\nEUROPE:3"; sg.style.minHeight = "70px"; sg.setAttribute("aria-label", "แบ่งตามกลุ่ม");
+      sg.addEventListener("change", function () { saveInfo(function (x) { x.format[i].segments = lines(sg.value).map(function (ln) { var m = ln.match(/^(.*?)[:：]\s*(\d+)\s*$/); return m ? { label: m[1].trim(), count: parseInt(m[2], 10) } : { label: ln, count: 1 }; }); }); });
+      if (r.kind !== "podium") c.appendChild(sg);
       c.appendChild(fld("ข้อความเล็กใต้ไอคอน (ไม่บังคับ) เช่น TOP 18 FINALISTS", r.sub, "sub", "ข้อความใต้ไอคอน"));
       c.appendChild(fld("หัวข้อกลุ่มไอคอนพิเศษ (ไม่บังคับ) เช่น FAST TRACK WINNERS", r.extraTitle, "extraTitle", "หัวข้อไอคอนพิเศษ"));
       var xt = mk("textarea", "input"); xt.value = (r.extras || []).join("\n"); xt.placeholder = "ไอคอนพิเศษต่อท้าย (+) 1 บรรทัด = 1 ไอคอน เช่น\nPOPULAR VOTE\nBEST SELLER"; xt.style.minHeight = "60px"; xt.setAttribute("aria-label", "ไอคอนพิเศษ");
@@ -771,27 +849,22 @@
       c.appendChild(row); list.appendChild(c);
     });
     wrap.appendChild(list);
-    var a1 = mk("div", "row"); a1.style.marginTop = "10px"; a1.appendChild(moveBtn("+ เพิ่มรูปแบบการแข่งขัน", function () { saveInfo(function (x) { x.format.push({ label: "TOP 5", kind: "row", count: 5, perRow: 0, extras: [] }); }); }));
-    a1.appendChild(moveBtn("ใส่ตัวอย่างตามภาพ", function () { saveInfo(function (x) { x.formatTitle = x.formatTitle || "MISS HOST 2026 + FORMAT"; x.format = [{ label: "TOP 20", pill: "FROM 77 DELEGATES", kind: "row", count: 20, perRow: 10, sub: "TOP 18 FINALISTS FROM PRIMARY SCORE", extraTitle: "FAST TRACK WINNERS", extras: ["POPULAR VOTE", "BEST SELLER"], note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 10", kind: "row", count: 10, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 5", kind: "row", count: 5, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 3", kind: "row", count: 3, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "WINNER", kind: "podium", count: 2 }]; }); }));
+    var a1 = mk("div", "row"); a1.style.marginTop = "10px";
+    a1.appendChild(moveBtn("+ เพิ่มรอบ", function () { saveInfo(function (x) { x.format.push({ label: "TOP 5", kind: "row", count: 5, perRow: 0, extras: [], segments: [] }); }); }));
+    a1.appendChild(moveBtn("ใส่ตัวอย่าง Miss Moohong", function () { saveInfo(function (x) { x.formatTitle = x.formatTitle || "MISS MOOHONG + FORMAT"; x.format = [{ label: "TOP 12", kind: "row", count: 12, perRow: 6, segments: [{ label: "Africa", count: 3 }, { label: "America", count: 3 }, { label: "Europe", count: 3 }, { label: "Asia & Oceania", count: 3 }], note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 9", kind: "row", count: 9, perRow: 12, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 6", kind: "row", count: 6, perRow: 12, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "TOP 3", kind: "row", count: 3, perRow: 12, note: "SCORING BY JUDGES 70% + VOTES 30%" }, { label: "WINNER", kind: "podium", count: 2 }]; }); }));
     wrap.appendChild(a1);
-    wrap.appendChild(mk("div", "sub-h", "SCHEDULE (หน้าแรก)")).style.marginTop = "18px";
-    wrap.appendChild(mk("div", "hint", "แสดงเป็นไทม์ไลน์ เช่น วันที่/ช่วงเวลา + กิจกรรม"));
+    var sh = mk("div", "sub-h", "SCHEDULE (ใต้ HALL OF FAME)"); sh.style.marginTop = "18px"; wrap.appendChild(sh);
+    wrap.appendChild(mk("div", "hint", "แสดงเป็นไทม์ไลน์ ใส่วันที่เดียวกันหลายรายการ = รวมเป็นวันเดียว หลายกิจกรรม (ใช้ปุ่ม + กิจกรรมในวันเดียวกัน) มีลิงก์แนบได้"));
     var sl = mk("div"); sl.style.cssText = "display:flex;flex-direction:column;gap:10px;margin-top:10px";
     g.schedule.forEach(function (r, i) {
       var c = mk("div", "gcard");
-      var w = mk("input", "input"); w.value = r.when; w.placeholder = "วันที่ เช่น 5 ธ.ค. (วันเดียวกันจะรวมเป็นกลุ่มเดียว)"; w.setAttribute("aria-label", "วันและเวลา");
-      var l = mk("input", "input"); l.value = r.title; l.placeholder = "กิจกรรม เช่น ปิดรับสมัคร"; l.setAttribute("aria-label", "กิจกรรม");
-      var t = mk("textarea", "input"); t.value = r.text; t.placeholder = "รายละเอียดเพิ่มเติม (ไม่บังคับ)"; t.setAttribute("aria-label", "รายละเอียด");
-      w.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].when = w.value.trim(); }); });
-      l.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].title = l.value.trim(); }); });
-      t.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].text = t.value.trim(); }); });
-      var u = mk("input", "input"); u.type = "url"; u.value = r.url || ""; u.placeholder = "ลิงก์ (ไม่บังคับ) เช่น https://..."; u.setAttribute("aria-label", "ลิงก์");
-      var ut = mk("input", "input"); ut.value = r.linkText || ""; ut.placeholder = "ข้อความปุ่มลิงก์ เช่น สมัครที่นี่"; ut.setAttribute("aria-label", "ข้อความลิงก์");
-      u.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].url = u.value.trim(); }); });
-      ut.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].linkText = ut.value.trim(); }); });
-      var tmI = mk("input", "input"); tmI.value = r.time || ""; tmI.placeholder = "เวลา เช่น 20:00 (ไม่บังคับ)"; tmI.setAttribute("aria-label", "เวลา");
-      tmI.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i].time = tmI.value.trim(); }); });
-      c.appendChild(w); c.appendChild(tmI); c.appendChild(l); c.appendChild(t); c.appendChild(u); c.appendChild(ut);
+      function f(ph, val, key, aria, ta) { var el = mk(ta ? "textarea" : "input", "input"); el.value = val || ""; el.placeholder = ph; el.setAttribute("aria-label", aria); if (key === "url") el.type = "url"; el.addEventListener("change", function () { saveInfo(function (x) { x.schedule[i][key] = el.value.trim(); }); }); return el; }
+      c.appendChild(f("วันที่ เช่น 5 ธ.ค. (วันเดียวกันจะรวมเป็นกลุ่มเดียว)", r.when, "when", "วันและเวลา"));
+      c.appendChild(f("เวลา เช่น 20:00 (ไม่บังคับ)", r.time, "time", "เวลา"));
+      c.appendChild(f("กิจกรรม เช่น ปิดรับสมัคร", r.title, "title", "กิจกรรม"));
+      c.appendChild(f("รายละเอียดเพิ่มเติม (ไม่บังคับ)", r.text, "text", "รายละเอียด", true));
+      c.appendChild(f("ลิงก์ (ไม่บังคับ) เช่น https://...", r.url, "url", "ลิงก์"));
+      c.appendChild(f("ข้อความปุ่มลิงก์ เช่น สมัครที่นี่", r.linkText, "linkText", "ข้อความลิงก์"));
       var row = mk("div", "row");
       row.appendChild(moveBtn("↑", function () { saveInfo(function (x) { if (i > 0) { var a = x.schedule[i - 1]; x.schedule[i - 1] = x.schedule[i]; x.schedule[i] = a; } }); }, i === 0));
       row.appendChild(moveBtn("+ กิจกรรมในวันเดียวกัน", function () { saveInfo(function (x) { x.schedule.splice(i + 1, 0, { when: x.schedule[i].when, time: "", title: "กิจกรรมใหม่", text: "" }); }); }));
@@ -802,7 +875,7 @@
     var a2 = mk("div", "row"); a2.style.marginTop = "10px"; a2.appendChild(moveBtn("+ เพิ่มกำหนดการ", function () { saveInfo(function (x) { x.schedule.push({ when: "", title: "กิจกรรมใหม่", text: "" }); }); })); wrap.appendChild(a2);
     host.appendChild(wrap);
   }
-    var DEF_LINKS = [
+  var DEF_LINKS = [
     { label: "LINE OpenChat", url: "https://line.me/ti/g2/sdflDNGf7Dfsa9BHz92GpYxL3UfTR82mnBAmdg" },
     { label: "TikTok", url: "https://www.tiktok.com/@moohong.org" },
     { label: "Discord", url: "https://discord.gg/UwT4NY8aGF" },
@@ -893,9 +966,9 @@
     $("gateBtn").disabled = false;
     if (!r.ok) { err.textContent = r.data.message || "เข้าสู่ระบบไม่สำเร็จ"; return; }
     $("gateCode").value = ""; await poll();
-    if (nm && !S.admin) err.textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าหน้าแอดมิน ให้แอดมินหลักติ๊กสิทธิ์ให้ก่อน";
+    if (nm && !S.admin) err.textContent = "บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าหน้าแอดมิน (แก้หน้าสรุปการแข่งขันได้อย่างเดียว) ให้แอดมินหลักติ๊กสิทธิ์ให้ก่อน";
   }
-  async function logout() { await Promise.all([api("/api/admin/logout", { method: "POST" }), api("/api/co/logout", { method: "POST" })]); S.admin = false; S.role = ""; S.perms = []; S.staffName = ""; S.coLoaded = false; S.adminList = []; $("adminLink").hidden = true; render(); }
+  async function logout() { await Promise.all([api("/api/admin/logout", { method: "POST" }), api("/api/co/logout", { method: "POST" })]); W.me = null; S.admin = false; S.role = ""; S.perms = []; S.staffName = ""; S.adminList = []; S.coLoaded = false; $("adminLink").hidden = true; render(); }
   function cxGet(k) { try { return localStorage.getItem("cx:" + k) === "1"; } catch (e) { return false; } }
   function cxSet(k, v) { try { localStorage.setItem("cx:" + k, v ? "1" : "0"); } catch (e) {} }
   function collapsible(head, isStop) {
@@ -923,18 +996,21 @@
     // ซ่อนส่วนที่ไม่มีสิทธิ์ (data-perm="main" = เฉพาะแอดมินหลัก)
     document.querySelectorAll("#adminBody [data-perm]").forEach(function (el) { var k = el.getAttribute("data-perm"); el.hidden = k === "main" ? S.role !== "admin" : !can(k); });
     if (S.role === "admin" && !S.coLoaded) { S.coLoaded = true; coLoad(); }
-    if (can("settings")) renderRegionsEd();
     var all = can("list") ? S.adminList : [], cnt = { pending: 0, unpaid: 0, approved: 0, rejected: 0 };
     all.forEach(function (c) { cnt[c.state]++; });
-    var st = $("aStats"); st.textContent = "";
-    if (can("list")) [["ผู้สมัครทั้งหมด", all.length], ["รอยืนยัน", cnt.pending + cnt.unpaid + cnt.rejected], ["ยืนยันแล้ว", cnt.approved]].forEach(function (x) {
+    var fee = Number(S.settings.fee), st = $("aStats"); st.textContent = "";
+    if (can("list")) [["จองอยู่ทั้งหมด", all.length], [isFree() ? "รอตรวจ" : "รอตรวจสลิป", cnt.pending], [isFree() ? "ยืนยันแล้ว" : "ชำระแล้ว", cnt.approved], ["รอชำระ", cnt.unpaid + cnt.rejected]].forEach(function (x) {
       var s = mk("div", "stat"); s.appendChild(mk("b", null, String(x[1]))); s.appendChild(mk("span", null, x[0])); st.appendChild(s);
     });
-    makeTabs($("aTabs"), [{ key: "all", label: "ทั้งหมด", sub: all.length }, { key: "pending", label: "รอยืนยัน", sub: cnt.pending + cnt.unpaid + cnt.rejected }, { key: "approved", label: "ยืนยันแล้ว", sub: cnt.approved }], S.aTab, function (k) { S.aTab = k; renderAdmin(); });
+    var total = 0; all.forEach(function (c) { if (c.state === "approved") total += (c.slip && Number(c.slip.amount)) || (fee > 0 ? fee : 0); });
+    if (total > 0) { var s2 = mk("div", "stat"); s2.appendChild(mk("b", null, total.toLocaleString("th-TH"))); s2.appendChild(mk("span", null, "ยอดที่ยืนยันแล้ว (บาท)")); st.appendChild(s2); }
+    makeTabs($("aTabs"), [
+      { key: "all", label: "ทั้งหมด", sub: all.length }, { key: "pending", label: "รอตรวจ", sub: cnt.pending },
+      { key: "unpaid", label: "รอชำระ", sub: cnt.unpaid }, { key: "approved", label: isFree() ? "ยืนยันแล้ว" : "ชำระแล้ว", sub: cnt.approved }, { key: "rejected", label: isFree() ? "ไม่ผ่าน" : "สลิปไม่ผ่าน", sub: cnt.rejected }
+    ], S.aTab, function (k) { S.aTab = k; renderAdmin(); });
     var q = S.aQ.trim().toLowerCase();
     var list = all.filter(function (c) {
-      if (S.aTab === "pending" && c.state === "approved") return false;
-      if (S.aTab === "approved" && c.state !== "approved") return false;
+      if (S.aTab !== "all" && c.state !== S.aTab) return false;
       return !q || (c.country + " " + c.fullName + " " + c.username).toLowerCase().indexOf(q) !== -1;
     });
     Object.keys(S.aSel).forEach(function (k) { if (!all.some(function (c) { return c.slug === k; })) delete S.aSel[k]; });
@@ -946,12 +1022,12 @@
     setupCollapse();
     if (!S.settingsFilled && S.loaded) {
       S.settingsFilled = true;
-      $("setOpen").checked = S.settings.open !== false;
-      $("setOpensAt").value = toLocalInput(S.settings.opensAt); $("setClosesAt").value = toLocalInput(S.settings.closesAt); $("setNote").value = S.settings.note || ""; $("setEvent").value = S.settings.eventName || ""; $("setFont").value = S.settings.font || "Nunito Sans Expanded"; $("setStar").checked = S.settings.star !== false; $("setTrial").checked = !!S.settings.trial; $("setPresText").value = S.settings.presText || ""; $("setPresUrl").value = S.settings.presUrl || ""; var th = S.settings.theme || {}; $("thBg").value = th.bg || THEME_DEF.bg; $("thAccent").value = th.accent || THEME_DEF.accent; $("thGold").value = th.gold || THEME_DEF.gold;
+      $("setFee").value = S.settings.fee != null ? S.settings.fee : ""; $("setFree").checked = S.settings.free === true; $("setOpen").checked = S.settings.open !== false;
+      $("setOpensAt").value = toLocalInput(S.settings.opensAt); $("setClosesAt").value = toLocalInput(S.settings.closesAt); $("setNote").value = S.settings.note || ""; $("setEdition").value = S.settings.edition || ""; $("setFont").value = S.settings.font || ""; $("setStar").checked = S.settings.star !== false; $("setTrial").checked = !!S.settings.trial; var th = S.settings.theme || {}; $("thBg").value = th.bg || THEME_DEF.bg; $("thAccent").value = th.accent || THEME_DEF.accent; $("thGold").value = th.gold || THEME_DEF.gold;
     }
   }
   function adminRow(c) {
-    var st = c.state, slip = c.slip;
+    var st = c.state, slip = c.slip, reviewable = !!slip || c.slipAt != null;
     var r = mk("div", "arow" + (S.aSel[c.slug] ? " picked" : "")), th = mk("div", "thumbs");
     var pk = mk("label", "pick"), pc = mk("input"); pk.hidden = !(can("review") || can("release") || can("media")); pc.type = "checkbox"; pc.checked = !!S.aSel[c.slug]; pc.setAttribute("aria-label", "เลือก " + c.country);
     pc.addEventListener("change", function () { if (pc.checked) S.aSel[c.slug] = true; else delete S.aSel[c.slug]; r.classList.toggle("picked", pc.checked); bulkSync(); });
@@ -960,22 +1036,25 @@
     var pb = mk("button"); pb.type = "button"; pb.setAttribute("aria-label", "ดูรูปโปรไฟล์"); if (media) pb.appendChild(picEl(c.photoId, "รูป " + c.fullName)); else pb.appendChild(mk("div", "ph", c.hasPhoto ? "ไม่มีสิทธิ์ดูรูป" : "ไม่มีรูป"));
     if (media && c.photoId) pb.addEventListener("click", function () { lightbox(c.country + " · " + c.fullName, secureBlobUrl(c.photoId), function () { savePhoto(c); }); }); else pb.style.cursor = "default";
     th.appendChild(pb);
-    var sb = null;
-    th.appendChild(pb); r.appendChild(th);
+    var sb = mk("button"); sb.type = "button"; sb.setAttribute("aria-label", "ดูสลิป");
+    if (slip && !media) { sb.appendChild(mk("div", "ph", "ไม่มีสิทธิ์ดูสลิป")); sb.style.cursor = "default"; }
+    else if (slip) { sb.appendChild(secureImg(slip.imageId, "สลิป")); sb.addEventListener("click", function () { lightbox("สลิป " + c.country + (slip.amount ? " · " + baht(slip.amount) : ""), secureBlobUrl(slip.imageId)); }); }
+    else { sb.appendChild(mk("div", "ph", "ไม่มีสลิป")); sb.style.cursor = "default"; }
+    th.appendChild(sb); r.appendChild(th);
     var info = mk("div", "info");
-    info.appendChild(mk("div", "c", c.country));
+    info.appendChild(mk("div", "c", c.country + " · " + contLabel(c.continent)));
     info.appendChild(mk("div", "s", c.fullName + " · " + c.username));
     info.appendChild(mk("div", "s", "จองเมื่อ " + fmtDate(c.claimedAt)));
-    if (false) info.appendChild(mk("div", "s", "สลิปส่งเมื่อ " + fmtDate(slip.uploadedAt) + (slip.amount ? " · แจ้งโอน " + baht(slip.amount) : "")));
+    if (slip) info.appendChild(mk("div", "s", "สลิปส่งเมื่อ " + fmtDate(slip.uploadedAt) + (slip.amount ? " · แจ้งโอน " + baht(slip.amount) : "")));
     if (c.reject) info.appendChild(mk("div", "s", "ไม่ผ่าน: " + c.reject.reasons.map(function (x) { return x === "surname" ? "ใช้สังกัดบ้านเป็นนามสกุล" : x === "realname" ? "ชื่อซ้ำบุคคลในชีวิตจริง" : "รูป Portrait"; }).join(" · ") + (c.reject.msg ? " — " + c.reject.msg : "")));
     else if (st === "rejected" && c.note) info.appendChild(mk("div", "s", "เหตุผล: " + c.note));
-    var cw = mk("div"); cw.style.marginTop = "4px"; cw.appendChild(chip(c.reject ? "rejected" : (st === "approved" ? "approved" : "pending"), c.reject)); info.appendChild(cw); r.appendChild(info);
+    var cw = mk("div"); cw.style.marginTop = "4px"; cw.appendChild(chip(st, c.reject)); info.appendChild(cw); r.appendChild(info);
     var acts = mk("div", "acts");
     function act(label, cls, fn) { var b = mk("button", "btn sm " + cls, label); b.type = "button"; b.addEventListener("click", fn); acts.appendChild(b); }
-    if (can("review") && st !== "approved") act("ยืนยัน ขึ้นทำเนียบ", "ok", function () { review(c, "approved", ""); });
-    if (can("review") && c.slip && !c.reject) act("ไม่ผ่าน", "warn", function () { openReject([c]); });
+    if (can("review") && reviewable && st !== "approved") act("อนุมัติ", "ok", function () { review(c, "approved", ""); });
+    if (can("review") && reviewable && st !== "rejected") act("ไม่ผ่าน", "warn", function () { openReject([c]); });
     if (media && c.photoId) act("บันทึกรูป", "ghost", function () { savePhoto(c); });
-    if (can("release")) act("ปล่อยพื้นที่", "warn", function () { openRelease(c); });
+    if (can("release")) act("ปล่อยประเทศ", "warn", function () { openRelease(c); });
     r.appendChild(acts); return r;
   }
   function bulkPicked() { return S.aVis.filter(function (c) { return S.aSel[c.slug]; }); }
@@ -986,7 +1065,7 @@
     var all = $("aSelAll"); all.checked = tot > 0 && n === tot; all.indeterminate = n > 0 && n < tot;
     $("aSelTxt").textContent = n ? "เลือกแล้ว " + n + " จาก " + tot + " รายการ" : "เลือกทั้งหมด (" + tot + ")";
     var b = $("aRelSel"); b.disabled = !n; b.textContent = n ? "ปล่อยที่เลือก (" + n + ")" : "ปล่อยที่เลือก";
-    var pk = bulkPicked(), ap = pk.filter(function (c) { return c.slip && c.state !== "approved"; }).length, sl = pk.filter(function (c) { return c.slip; }).length, ph = pk.filter(function (c) { return c.photoId; }).length;
+    var pk = bulkPicked(), ap = pk.filter(function (c) { return (c.slip || c.slipAt != null) && c.state !== "approved"; }).length, sl = pk.filter(function (c) { return c.slip || c.slipAt != null; }).length, ph = pk.filter(function (c) { return c.photoId; }).length;
     $("aApprSel").disabled = !ap; $("aApprSel").textContent = ap ? "อนุมัติที่เลือก (" + ap + ")" : "อนุมัติที่เลือก";
     $("aRejSel").disabled = !sl; $("aRejSel").textContent = sl ? "ไม่ผ่านที่เลือก (" + sl + ")" : "ไม่ผ่านที่เลือก";
     if (!$("aSaveSel").getAttribute("data-busy")) { $("aSaveSel").disabled = !ph; $("aSaveSel").textContent = ph ? "บันทึกรูปที่เลือก (" + ph + ")" : "บันทึกรูปที่เลือก"; }
@@ -1003,7 +1082,7 @@
       var ul = mk("div", "s"); ul.style.maxHeight = "180px"; ul.style.overflowY = "auto"; ul.style.margin = "8px 0";
       picked.forEach(function (c) { ul.appendChild(mk("div", null, "• " + c.country + " · " + (c.fullName || "") + (c.username ? " (" + c.username + ")" : ""))); });
       m.appendChild(ul);
-      m.appendChild(mk("div", "lock", "พื้นที่ ที่เลือกจะกลับมาว่างให้ทุกคนเลือกได้ รูปและสลิปของผู้สมัครเหล่านี้จะถูกลบทั้งหมด ถ้าต้องการเก็บรูป ให้บันทึกรูปก่อน"));
+      m.appendChild(mk("div", "lock", "ประเทศ ที่เลือกจะกลับมาว่างให้ทุกคนเลือกได้ รูปและสลิปของผู้สมัครเหล่านี้จะถูกลบทั้งหมด ถ้าต้องการเก็บรูป ให้บันทึกรูปก่อน"));
       var row = mk("div", "row"); row.style.justifyContent = "flex-end";
       var cancel = mk("button", "btn ghost", "ยกเลิก"); cancel.type = "button"; cancel.addEventListener("click", closeModal);
       var go = mk("button", "btn", "ปล่อย " + picked.length + " รายการ"); go.type = "button";
@@ -1024,7 +1103,7 @@
   }
   async function review(c, status, note) { var r = await adminCall("/api/admin/review", { slug: c.slug, status: status, note: note }); if (r.ok) await poll(); }
   function openReject(list) {
-    list = list.filter(function (c) { return c.slip; }); if (!list.length) { setStatus("รายการที่เลือกยังไม่มีสลิป ตรวจไม่ได้", true); return; }
+    list = list.filter(function (c) { return c.slip || c.slipAt != null; }); if (!list.length) { setStatus("รายการที่เลือกยังไม่ชำระเงิน/ส่งสลิป ตรวจไม่ได้", true); return; }
     modal(function (m) {
       m.appendChild(mk("h3", null, list.length === 1 ? "ไม่ผ่าน: " + list[0].country : "ไม่ผ่าน " + list.length + " รายการ"));
       m.appendChild(mk("div", "s", "เลือกเหตุผล (ติ๊กได้หลายข้อ) ผู้สมัครจะเห็นเหตุผลและต้องแก้ไขเอง"));
@@ -1051,7 +1130,7 @@
     });
   }
   function openApproveMany() {
-    var picked = bulkPicked(), ok = picked.filter(function (c) { return c.slip && c.state !== "approved"; });
+    var picked = bulkPicked(), ok = picked.filter(function (c) { return (c.slip || c.slipAt != null) && c.state !== "approved"; });
     if (!ok.length) { setStatus("ไม่มีรายการที่อนุมัติได้ (ต้องมีสลิปและยังไม่อนุมัติ)", true); return; }
     modal(function (m) {
       m.appendChild(mk("h3", null, "อนุมัติ " + ok.length + " รายการ?"));
@@ -1072,29 +1151,30 @@
   }
   async function savePickedPhotos(btn) {
     var list = bulkPicked().filter(function (c) { return c.photoId; });
+    list.sort(function (x, y) { return x.country.localeCompare(y.country, "en"); });
     if (!list.length) { setStatus("รายการที่เลือกไม่มีรูป", true); return; }
     if (list.length === 1) { await savePhoto(list[0]); return; }
     if (!window.JSZip) { setStatus("โหลดตัวสร้าง ZIP ไม่สำเร็จ ลองโหลดหน้าใหม่", true); return; }
-    var label = btn.textContent; btn.disabled = true;
+    var label = btn.textContent; btn.disabled = true; btn.setAttribute("data-busy", "1");
     try {
       var zip = new window.JSZip(), used = {}, fail = 0;
       for (var i = 0; i < list.length; i++) {
         btn.textContent = "กำลังรวมรูป " + (i + 1) + "/" + list.length;
         try { var b = await photoBlob(list[i].photoId), n = photoFilename(list[i], b); if (used[n]) n = n.replace(/(\.[a-z]+)$/, "_" + list[i].slug + "$1"); used[n] = 1; zip.file(n, b); } catch (e) { fail++; }
       }
-      saveBlob("photos-selected.zip", await zip.generateAsync({ type: "blob" }));
+      saveBlob("miss-moohong-photos-selected.zip", await zip.generateAsync({ type: "blob" }));
       setStatus(fail ? "รวมรูปไม่ได้ " + fail + " รูป ที่เหลืออยู่ในไฟล์ ZIP แล้ว" : "", !!fail);
     } catch (e) { setStatus("สร้าง ZIP ไม่สำเร็จ", true); }
-    btn.disabled = false; btn.textContent = label; bulkSync();
+    btn.removeAttribute("data-busy"); btn.disabled = false; btn.textContent = label; bulkSync();
   }
   function openRelease(c) {
     modal(function (m) {
       m.appendChild(mk("h3", null, "ปล่อย " + c.country + " คืน?"));
       summary(m, [["ผู้จอง", c.username || ""], ["ชื่อที่ใช้ประกวด", c.fullName || ""]]);
-      m.appendChild(mk("div", "lock", "พื้นที่จะกลับมาว่างให้ทุกคนเลือกได้ รูปและสลิปของผู้สมัครรายนี้จะถูกลบ ถ้าต้องการเก็บรูป ให้กด \"บันทึกรูป\" ก่อน"));
+      m.appendChild(mk("div", "lock", "ประเทศจะกลับมาว่างให้ทุกคนเลือกได้ รูปและสลิปของผู้สมัครรายนี้จะถูกลบ ถ้าต้องการเก็บรูป ให้กด \"บันทึกรูป\" ก่อน"));
       var row = mk("div", "row"); row.style.justifyContent = "flex-end";
       var cancel = mk("button", "btn ghost", "ยกเลิก"); cancel.type = "button"; cancel.addEventListener("click", closeModal);
-      var go = mk("button", "btn", "ปล่อยพื้นที่"); go.type = "button";
+      var go = mk("button", "btn", "ปล่อยประเทศ"); go.type = "button";
       go.addEventListener("click", async function () { go.disabled = true; var r = await adminCall("/api/admin/release", { slug: c.slug }); closeModal(); if (r.ok) await poll(); });
       row.appendChild(cancel); row.appendChild(go); m.appendChild(row);
     });
@@ -1136,7 +1216,7 @@
   function renderEditor() {
     var sig = JSON.stringify(S.content); if (sig === S.edSig) return; S.edSig = sig;
     var host = $("contentEd"); host.textContent = "";
-    var hero = S.content.hero || [];
+    var hero = S.content.hero || [], hall = S.content.hall || [], cont = S.content.continents || {};
 
     var h1 = mk("div"); h1.appendChild(mk("div", "sub-h", "รูปหน้าแรก (สไลด์)")); h1.appendChild(mk("div", "hint", "ภาพแนวนอนหรือโปสเตอร์ใหญ่ เช่น ผู้ชนะปีที่แล้ว ปุ่ม \"สมัคร\" จะอยู่กลางด้านล่างของภาพ"));
     var g1 = mk("div", "edit-grid"); g1.style.marginTop = "10px";
@@ -1152,8 +1232,42 @@
     u1.appendChild(uploadBtn("+ เพิ่มรูปหน้าแรก", true, 2400, function (ids) { return edit(function (n) { n.hero = (n.hero || []).concat(ids.map(function (id) { return { asset: id }; })); }); }));
     h1.appendChild(u1); host.appendChild(h1);
 
+    var h2 = mk("div"); h2.appendChild(mk("div", "sub-h", "HALL OF FAME")); h2.appendChild(mk("div", "hint", "ใบแรกจะแสดงใหญ่สุด ใส่ชื่อ ตำแหน่ง และ TikTok ได้ใต้รูป (บันทึกอัตโนมัติเมื่อออกจากช่อง)"));
+    var g2 = mk("div", "edit-grid"); g2.style.marginTop = "10px";
+    hall.forEach(function (it, i) {
+      var c = mk("div", "ecard"), im = mk("div", "im"); im.appendChild(picEl(it.asset, it.name || "ผู้ชนะ")); c.appendChild(im);
+      var n1 = mk("input", "input"); n1.placeholder = "ชื่อ"; n1.value = it.name || ""; n1.setAttribute("aria-label", "ชื่อผู้ชนะ");
+      var n2 = mk("input", "input"); n2.placeholder = "ตำแหน่ง เช่น Miss Moohong 2025"; n2.value = it.title || ""; n2.setAttribute("aria-label", "ตำแหน่ง");
+      var n3 = mk("input", "input"); n3.placeholder = "TikTok เช่น @moohong หรือลิงก์"; n3.value = it.tiktok || ""; n3.setAttribute("aria-label", "TikTok ของผู้ชนะ");
+      n3.addEventListener("change", function () { edit(function (n) { n.hall[i].tiktok = n3.value.trim(); }); });
+      n1.addEventListener("change", function () { edit(function (n) { n.hall[i].name = n1.value.trim(); }); });
+      n2.addEventListener("change", function () { edit(function (n) { n.hall[i].title = n2.value.trim(); }); });
+      c.appendChild(n1); c.appendChild(n2); c.appendChild(n3);
+      var r = mk("div", "row");
+      r.appendChild(moveBtn("←", function () { edit(function (n) { var a = n.hall; if (i > 0) { var t = a[i - 1]; a[i - 1] = a[i]; a[i] = t; } }); }, i === 0));
+      r.appendChild(moveBtn("ลบ", function () { edit(function (n) { n.hall.splice(i, 1); }).then(function () { removeAsset(it.asset); }); }));
+      c.appendChild(r); g2.appendChild(c);
+    });
+    h2.appendChild(g2);
+    var u2 = mk("div", "row"); u2.style.marginTop = "10px";
+    u2.appendChild(uploadBtn("+ เพิ่มรูปผู้ชนะ", true, 1600, function (ids) { return edit(function (n) { n.hall = (n.hall || []).concat(ids.map(function (id) { return { asset: id, name: "", title: "", tiktok: "" }; })); }); }));
+    h2.appendChild(u2); host.appendChild(h2);
+
+    var h3 = mk("div"); h3.appendChild(mk("div", "sub-h", "รูปปุ่มทวีป (หน้าสมัคร)"));
+    var g3 = mk("div", "edit-grid"); g3.style.marginTop = "10px";
+    CONT.forEach(function (c0) {
+      var c = mk("div", "ecard"), im = mk("div", "im");
+      if (cont[c0.key]) im.appendChild(picEl(cont[c0.key], c0.label)); else im.textContent = "ยังไม่มีรูป";
+      c.appendChild(mk("b", null, c0.label)); c.appendChild(im);
+      var r = mk("div", "row");
+      r.appendChild(uploadBtn(cont[c0.key] ? "เปลี่ยนรูป" : "เพิ่มรูป", false, 1000, function (ids) { var old = cont[c0.key]; return edit(function (n) { n.continents = n.continents || {}; n.continents[c0.key] = ids[0]; }).then(function () { removeAsset(old); }); }));
+      if (cont[c0.key]) r.appendChild(moveBtn("ลบ", function () { var old = cont[c0.key]; edit(function (n) { delete n.continents[c0.key]; }).then(function () { removeAsset(old); }); }));
+      c.appendChild(r); g3.appendChild(c);
+    });
+    h3.appendChild(g3); host.appendChild(h3);
     prizesEditor(host);
     infoEditor(host);
+    paymentsEditor(host);
     linksEditor(host);
     guideEditor(host);
   }
@@ -1169,6 +1283,7 @@
   async function zipPhotos(onlyPaid, btn) {
     if (!window.JSZip) { setStatus("โหลดตัวสร้าง ZIP ไม่สำเร็จ ลองโหลดหน้าใหม่", true); return; }
     var list = S.adminList.filter(function (c) { return c.photoId && (!onlyPaid || c.state === "approved"); });
+    list.sort(function (x, y) { return x.country.localeCompare(y.country, "en"); });
     if (!list.length) { setStatus("ยังไม่มีรูปในหมวดนี้", true); return; }
     var label = btn.textContent; btn.disabled = true;
     try {
@@ -1185,22 +1300,21 @@
   function csvCell(v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function exportCsv() {
     var rows = [["country", "continent", "username", "name_surname", "claimed_at", "payment_status", "slip_amount", "slip_at", "review_note"]];
-    S.adminList.forEach(function (c) { var s = c.slip; rows.push([c.country, c.username, c.fullName, new Date(c.claimedAt).toISOString(), STATE_TH[c.state], s && s.amount != null ? s.amount : "", s ? new Date(s.uploadedAt).toISOString() : "", c.note]); });
+    S.adminList.forEach(function (c) { var s = c.slip; rows.push([c.country, contLabel(c.continent), c.username, c.fullName, new Date(c.claimedAt).toISOString(), stateTh(c.state), s && s.amount != null ? s.amount : "", s ? new Date(s.uploadedAt).toISOString() : "", c.note]); });
     var data = "﻿" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\n");
     saveBlob("miss-moohong-registrations.csv", new Blob([data], { type: "text/csv;charset=utf-8" }));
   }
   async function saveSettings() {
-    var btn = $("setSave"), fee = "", o = fromLocalInput($("setOpensAt").value), c = fromLocalInput($("setClosesAt").value);
+    var btn = $("setSave"), fee = $("setFee").value.trim(), o = fromLocalInput($("setOpensAt").value), c = fromLocalInput($("setClosesAt").value);
     $("setMsg").textContent = "";
     if (o && c && c <= o) { $("setMsg").textContent = "เวลาปิดต้องหลังเวลาเปิด"; return; }
     btn.disabled = true;
-    var r = await adminCall("/api/admin/settings", { fee: fee === "" ? null : Number(fee), open: $("setOpen").checked, opensAt: o, closesAt: c, note: $("setNote").value.trim(), eventName: $("setEvent").value.trim(), font: $("setFont").value, star: $("setStar").checked, trial: $("setTrial").checked, presText: $("setPresText").value.trim(), presUrl: $("setPresUrl").value.trim(), theme: { bg: $("thBg").value, accent: $("thAccent").value, gold: $("thGold").value } });
+    var r = await adminCall("/api/admin/settings", { fee: fee === "" ? null : Number(fee), open: $("setOpen").checked, opensAt: o, closesAt: c, note: $("setNote").value.trim(), edition: $("setEdition").value.trim(), font: $("setFont").value, star: $("setStar").checked, trial: $("setTrial").checked, free: $("setFree").checked, theme: { bg: $("thBg").value, accent: $("thAccent").value, gold: $("thGold").value } });
     $("setMsg").textContent = r.ok ? "บันทึกแล้ว" : "บันทึกไม่สำเร็จ"; btn.disabled = false;
     if (r.ok) await poll();
   }
 
-  /* ---------- ชื่อเวที (แก้ได้ทุกปี) ---------- */
-  /* ---------- สีเว็บ (แก้ได้ที่แอดมิน) ---------- */
+  /* ---------- สี / ฟอนต์ / ดาว (แก้ได้ที่แอดมิน) ---------- */
   var THEME_DEF = { bg: "#090d1e", accent: "#8ea4ff", gold: "#ecd9a0" };
   function hx(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
   function mixc(a, b, t) { var x = hx(a), y = hx(b); return "#" + [0, 1, 2].map(function (i) { return ("0" + Math.round(x[i] + (y[i] - x[i]) * t).toString(16)).slice(-2); }).join(""); }
@@ -1215,7 +1329,7 @@
     r.colorScheme = light ? "light" : "dark";
   }
   var STAR_D = (function () {
-    var pts = [], L = [50, 7, 21, 7];
+    var pts = [];
     for (var i = 0; i < 16; i++) { var r = i % 2 === 0 ? (i % 4 === 0 ? 50 : 21) : 6, a = (i * 22.5 - 90) * Math.PI / 180; pts.push((50 + r * Math.cos(a)).toFixed(1) + "," + (50 + r * Math.sin(a)).toFixed(1)); }
     return "M" + pts.join("L") + "Z";
   })();
@@ -1223,26 +1337,22 @@
     var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("class", "starsvg"); s.setAttribute("aria-hidden", "true");
     var p = document.createElementNS(ns, "path"); p.setAttribute("d", STAR_D); s.appendChild(p); return s;
   }
-  function fillBrand(el, name, star) {
-    el.textContent = ""; var parts = name.split(" "), first = parts.shift(), rest = parts.join(" ");
-    el.appendChild(document.createTextNode(first));
-    if (rest) { if (star) el.appendChild(starEl()); else el.appendChild(document.createTextNode(" ")); el.appendChild(document.createTextNode(rest)); }
-  }
-  function fillPresented(el) {
-    el.textContent = ""; var t = String(S.settings.presText || "").trim() || "Miss Moohong", u = S.settings.presUrl;
-    el.appendChild(document.createTextNode("Presented by "));
-    var x;
-    if (u && /^https?:\/\//i.test(u)) { x = mk("a", null, t); x.href = u; x.target = "_blank"; x.rel = "noopener noreferrer"; } else x = mk("u", null, t);
-    el.appendChild(x);
+  function fillBrand(el, star) {
+    el.textContent = ""; el.appendChild(document.createTextNode("Miss"));
+    if (star) el.appendChild(starEl()); else el.appendChild(document.createTextNode(" "));
+    el.appendChild(document.createTextNode("Moohong"));
   }
   function applyFont() {
-    var f = S.settings.font || "Nunito Sans Expanded"; if (f === S.fontSig) return; S.fontSig = f;
+    var f = S.settings.font || "", sig = f + "|" + (S.settings.star !== false); if (sig === S.brandSig) return; S.brandSig = sig;
+    var st = S.settings.star !== false; fillBrand($("brandName"), st); fillBrand($("heroName"), st);
     var wide = f === "Nunito Sans Expanded", name = wide ? "Nunito Sans" : f;
-    var fam = '"' + name + '", "Prompt", system-ui, sans-serif';
-    ["brandName", "heroName"].forEach(function (id) { $(id).style.fontFamily = fam; $(id).style.fontStretch = wide ? "125%" : "normal"; $(id).style.fontWeight = wide ? "300" : ""; $(id).style.letterSpacing = wide ? "-0.102em" : ""; });
+    var fam = f ? '"' + name + '", "Prompt", system-ui, sans-serif' : "";
+    ["brandName", "heroName"].forEach(function (id) { $(id).style.fontFamily = fam; $(id).style.fontStretch = wide ? "125%" : ""; $(id).style.fontWeight = wide ? "300" : ""; $(id).style.letterSpacing = wide ? "-0.102em" : ""; });
+    if (!f) return;
     if (!document.getElementById("fontLink")) { var l = document.createElement("link"); l.id = "fontLink"; l.rel = "stylesheet"; document.head.appendChild(l); }
-    var l2 = document.getElementById("fontLink"); if (l2) l2.href = "https://fonts.googleapis.com/css2?family=" + (wide ? "Nunito+Sans:wdth,wght@75..125,200..1000" : encodeURIComponent(name).replace(/%20/g, "+") + ":wght@400;700") + "&display=swap";
+    document.getElementById("fontLink").href = "https://fonts.googleapis.com/css2?family=" + (wide ? "Nunito+Sans:wdth,wght@75..125,200..1000" : encodeURIComponent(name).replace(/%20/g, "+") + ":wght@400;700") + "&display=swap";
   }
+
   /* ---------- โหมดลองสมัคร (เปลี่ยนแค่หน้าตา) ---------- */
   function applyTrial() {
     var on = !!S.settings.trial;
@@ -1250,36 +1360,27 @@
     var hb = $("heroReg"); if (hb) hb.textContent = on ? "ลองสมัคร" : "สมัคร";
     var ey = $("regEyebrow"); if (ey) ey.textContent = on ? "ลองสมัคร (ช่วงทดลองระบบ)" : "สมัครเข้าประกวด";
     var bn = $("trialBanner"); if (bn) bn.hidden = !on;
+    // โหมดไม่เก็บค่าสมัคร: ปรับข้อความหน้าต่าง ๆ ให้ไม่พูดถึงการโอนเงิน
+    var fr = isFree();
+    $("regLead").textContent = fr ? "อ่านกติกา กรอกข้อมูล เลือกทวีปและประเทศ แล้วกดยืนยัน ไม่เก็บค่าสมัคร" : "อ่านกติกา กรอกข้อมูล เลือกทวีปและประเทศ แล้วโอนค่าสมัครภายใน 5 นาทีหลังกดยืนยัน";
+    $("rosterLead").textContent = fr ? "แสดงเฉพาะผู้สมัครที่ทีมงานตรวจสอบและยืนยันแล้ว" : "แสดงเฉพาะผู้สมัครที่ทีมงานยืนยันการชำระค่าสมัครแล้ว";
+    $("homeEmpty").textContent = fr ? "ยังไม่มีผู้เข้าประกวดที่ยืนยันแล้ว เป็นคนแรกได้เลย" : "ยังไม่มีผู้เข้าประกวดที่ยืนยันชำระแล้ว เป็นคนแรกได้เลย";
+    $("mineSub").textContent = fr ? "ไม่เก็บค่าสมัคร รอทีมงานตรวจสอบ" : "โอนค่าสมัครและแนบสลิปให้ทันเวลา";
+    if (S.freeSig !== fr) { S.freeSig = fr; renderRules($("rulesReg")); }
   }
 
-  function applyBrand() {
-    var name = String(S.settings.eventName || "").trim() || "Miss Host";
-    var sig = name + "|" + (S.settings.star !== false) + "|" + (S.settings.presText || "") + "|" + (S.settings.presUrl || ""); if (sig === S.brandSig) return; S.brandSig = sig;
-    var st = S.settings.star !== false; fillBrand($("brandName"), name, st); fillBrand($("heroName"), name, st); fillPresented($("presNav")); fillPresented($("presHero"));
-    document.title = name; $("hero").setAttribute("aria-label", name);
-    $("rosterEyebrow").textContent = "ทำเนียบ · " + name; $("regTitle").textContent = "Register Now for " + name;
-    $("adminTitle").textContent = "แอดมิน " + name; $("footTxt").textContent = "ติดตามข่าวสารจากทีมงาน " + name + " · เวทีเจ้าภาพในเครือ Miss Moohong";
+  /* ---------- edition (ครั้งที่) ---------- */
+  function edLabel() { return String(S.settings.edition || "").trim() || "3rd"; }
+  function applyEdition() {
+    var e = edLabel(), full = e + " Miss Moohong";
+    $("hero").setAttribute("aria-label", full); $("heroEd").textContent = e.toUpperCase();
+    $("rosterEyebrow").textContent = "ทำเนียบ · " + full; $("regTitle").textContent = "Register Now for " + full; $("adminTitle").textContent = "แอดมิน " + full;
   }
 
-  /* ---------- รายชื่อพื้นที่ (หน้าแอดมิน) ---------- */
-  function renderRegionsEd() {
-    var ta = $("regText"); if (document.activeElement === ta) return;
-    var sig = JSON.stringify(S.regions); if (sig === S.regSig) return; S.regSig = sig;
-    ta.value = S.regions.map(function (r) { return r.name; }).join("\n"); $("regCount").textContent = S.regions.length + " พื้นที่";
-  }
-  async function saveRegions() {
-    var names = {}; $("regText").value.split("\n").forEach(function (l) { l = l.trim().replace(/\s+/g, " ").toLowerCase(); if (l) names[l] = 1; });
-    var lost = S.adminList.filter(function (c) { return !names[String(c.country).toLowerCase()]; });
-    if (lost.length && !window.confirm("มีผู้สมัคร " + lost.length + " ราย อยู่ในพื้นที่ที่กำลังจะถูกลบหรือเปลี่ยนชื่อ (" + lost.slice(0, 3).map(function (c) { return c.country; }).join(", ") + (lost.length > 3 ? " ..." : "") + ") ใบสมัครเดิมยังอยู่ แต่พื้นที่นั้นจะไม่แสดงในหน้าสมัคร ทำต่อไหม")) return;
-    $("regMsg").textContent = "";
-    var r = await adminCall("/api/admin/regions", { text: $("regText").value });
-    if (!r.ok) { $("regMsg").textContent = (r.data && r.data.message) || "ไม่สำเร็จ"; return; }
-    $("regMsg").textContent = "บันทึกแล้ว"; S.regSig = ""; await poll();
-  }
-
+  /* ---------- co-admin (หน้าแอดมิน) ---------- */
   var PERM_LIST = [
-    ["list", "ดูรายชื่อผู้สมัคร (รวม export CSV)"], ["media", "ดูรูปผู้สมัคร (และสลิป ถ้ามี)"], ["review", "ตรวจผู้สมัคร (อนุมัติ / ไม่ผ่าน)"],
-    ["release", "ปล่อยพื้นที่"], ["settings", "แก้ตั้งค่าการรับสมัคร (รวมรายชื่อพื้นที่)"], ["content", "แก้เนื้อหาเว็บและรูปหน้าแรก"]
+    ["list", "ดูรายชื่อผู้สมัคร (รวม export CSV)"], ["media", "ดูสลิปและรูปผู้สมัคร"], ["review", "ตรวจผู้สมัคร (อนุมัติ / ไม่ผ่าน)"],
+    ["release", "ปล่อยประเทศ"], ["settings", "แก้ตั้งค่าการรับสมัคร"], ["content", "แก้เนื้อหาเว็บและรูปหน้าแรก"]
   ];
   var PERM_NEEDS = { media: ["list"], review: ["list", "media"], release: ["list"] };
   // ช่องติ๊กสิทธิ์: ติ๊กสิทธิ์ที่ต้องพึ่งสิทธิ์อื่นแล้วจะติ๊กสิทธิ์นั้นให้เอง (เช่น ตรวจผู้สมัคร ต้องดูรายชื่อและสลิปได้) ส่วนเซิร์ฟเวอร์ปรับให้ตรงกันซ้ำอีกชั้น
@@ -1295,6 +1396,7 @@
       });
       lb.appendChild(cb); lb.appendChild(mk("span", null, x[1])); wrap.appendChild(lb);
     });
+    var fixed = mk("label", "check"), fc = mk("input"); fc.type = "checkbox"; fc.checked = true; fc.disabled = true; fixed.appendChild(fc); fixed.appendChild(mk("span", null, "แก้หน้าสรุปการแข่งขัน (ทุกคนมีเสมอ)")); wrap.appendChild(fixed);
     wrap.current = current; return wrap;
   }
   var newCoPerms = null;
@@ -1330,7 +1432,7 @@
         f.appendChild(i); f.appendChild(ok); row.appendChild(f); i.focus();
       });
       del.addEventListener("click", async function () {
-        if (!window.confirm("ลบ co-admin “" + c.name + "” ? เขาจะเข้าหน้าแอดมินไม่ได้ทันที")) return;
+        if (!window.confirm("ลบ co-admin “" + c.name + "” ? เขาจะเข้าแก้หน้าสรุปการแข่งขันและหน้าแอดมินไม่ได้ทันที")) return;
         var r = await adminCall("/api/admin/coadmin-delete", { id: c.id }); if (r.ok) coLoad();
       });
       host.appendChild(row);
@@ -1342,18 +1444,234 @@
     if (r.ok) { n.value = ""; p.value = ""; $("coPerms").textContent = ""; newCoPerms = null; m.textContent = "เพิ่มแล้ว แจ้งชื่อและรหัสให้ co-admin เข้าที่หน้าแอดมินโดยกรอกชื่อและรหัสของตัวเอง"; coLoad(); } else m.textContent = r.data.message || "ไม่สำเร็จ";
   }
 
+  /* ---------- สรุปการแข่งขัน (หน้าเรียบ ๆ ชื่อ + ข้อความ + หัวข้อ + ตาราง) ---------- */
+  var W = { data: null, me: null, draft: null, loginOpen: false, loginErr: "", wtab: 0 };
+  function canWiki() { return !!W.me; }
+  async function loadWiki() {
+    var r = await api("/api/wiki"); if (!r.ok) return;
+    W.data = r.data.wiki || { title: "Miss Moohong", intro: "", blocks: [], updatedAt: 0 }; W.me = r.data.me || null;
+    if (!W.draft) renderWiki();
+  }
+  function wkParas(text, host) { String(text || "").split(/\n{2,}/).forEach(function (p) { p = p.trim(); if (p) host.appendChild(mk("p", null, p)); }); }
+  function wkTable(heads, rows) {
+    var w = mk("div", "wk-scroll"), t = mk("table", "wtable"), th = mk("thead"), hr = mk("tr");
+    heads.forEach(function (h) { hr.appendChild(mk("th", null, h)); }); th.appendChild(hr); t.appendChild(th);
+    var tb = mk("tbody"); rows.forEach(function (r) { var tr = mk("tr"); r.forEach(function (c) { tr.appendChild(mk("td", null, c)); }); tb.appendChild(tr); });
+    t.appendChild(tb); w.appendChild(t); return w;
+  }
+  function wkPlacements(b) {
+    var w = mk("div", "wk-scroll"), t = mk("table", "wtable wplace"), th = mk("thead"), hr = mk("tr");
+    b.cols.forEach(function (h) { hr.appendChild(mk("th", null, h)); }); th.appendChild(hr); t.appendChild(th);
+    var tb = mk("tbody");
+    b.groups.forEach(function (g) {
+      var tr = mk("tr", g.color ? "pc-" + g.color : ""), l = mk("td", "pl", g.label), r = mk("td"), ul = mk("ul");
+      g.items.forEach(function (it) { var li = mk("li"); if (it.country) li.appendChild(mk("b", null, it.country)); if (it.name) li.appendChild(document.createTextNode((it.country ? " – " : "") + it.name)); ul.appendChild(li); });
+      r.appendChild(ul); tr.appendChild(l); tr.appendChild(r); tb.appendChild(tr);
+    });
+    t.appendChild(tb); w.appendChild(t); return w;
+  }
+  function wkBlock(b, host) {
+    if (b.type === "placements") { host.appendChild(wkPlacements(b)); return; }
+    if (b.type === "heading") host.appendChild(mk("h3", "wk-h", b.text));
+    else if (b.type === "text") { var t = mk("div", "wk-text"); wkParas(b.text, t); host.appendChild(t); }
+    else if (b.type === "table") {
+      var rows = b.rows.slice();
+      if (rows.length || b.cols.some(function (c) { return c; })) host.appendChild(wkTable(b.cols, rows));
+    }
+  }
+  // หัวข้อแต่ละอันกลายเป็นแท็บด้านบน (เช่น 1st Miss Moohong | 2nd | 3rd) เนื้อหาใต้หัวข้อนั้นอยู่ในแท็บของมัน
+  function wikiArticle(d) {
+    var art = mk("article", "wk"), head = [], tabs = [];
+    d.blocks.forEach(function (b) {
+      if (b.type === "heading") tabs.push({ label: b.text || "(ไม่มีชื่อ)", blocks: [] });
+      else if (tabs.length) tabs[tabs.length - 1].blocks.push(b); else head.push(b);
+    });
+    if (d.title) art.appendChild(mk("h2", "wk-title", d.title));
+    var intro = mk("div", "wk-text"); wkParas(d.intro, intro); if (intro.childNodes.length) art.appendChild(intro);
+    head.forEach(function (b) { wkBlock(b, art); });
+    if (tabs.length) {
+      if (!(W.wtab >= 0 && W.wtab < tabs.length)) W.wtab = 0;
+      var bar = mk("div", "tabs wk-tabs"); bar.setAttribute("role", "tablist");
+      makeTabs(bar, tabs.map(function (t, i) { return { key: i, label: t.label }; }), W.wtab, function (k) { W.wtab = k; renderWiki(); });
+      art.appendChild(bar);
+      var pane = mk("div", "wk-pane"); tabs[W.wtab].blocks.forEach(function (b) { wkBlock(b, pane); });
+      if (!pane.childNodes.length) pane.appendChild(mk("div", "empty", "ยังไม่มีเนื้อหาในหัวข้อนี้"));
+      art.appendChild(pane);
+    }
+    if (!d.intro && !d.blocks.length) art.appendChild(mk("div", "empty", canWiki() ? "ยังไม่มีเนื้อหา กด “แก้ไขหน้านี้” เพื่อเริ่มเขียน" : "ยังไม่มีข้อมูลสรุปการแข่งขัน"));
+    return art;
+  }
+  function renderWiki() {
+    var host = $("wBody"); host.textContent = "";
+    if (!W.data) { host.appendChild(mk("div", "empty", "กำลังโหลด...")); renderWikiFoot(); return; }
+    host.appendChild(wikiArticle(W.data)); renderWikiFoot();
+  }
+  function renderWikiFoot() {
+    var f = $("wFoot"); f.textContent = "";
+    if (W.draft) return;
+    if (W.me) {
+      var row = mk("div", "row");
+      var b1 = mk("button", "btn sm", "แก้ไขหน้านี้"); b1.type = "button"; b1.addEventListener("click", function () { W.draft = JSON.parse(JSON.stringify(W.data)); renderWikiEditor(); window.scrollTo(0, 0); }); row.appendChild(b1);
+      if (W.me.role === "co") { var b3 = mk("button", "btn ghost sm", "ออกจากระบบ (" + W.me.name + ")"); b3.type = "button"; b3.addEventListener("click", async function () { await api("/api/co/logout", { method: "POST" }); W.me = null; renderWiki(); }); row.appendChild(b3); }
+      f.appendChild(row);
+    } else if (!W.loginOpen) {
+      var l = mk("button", "linkbtn", "ผู้ช่วยแอดมินเข้าสู่ระบบ"); l.type = "button"; l.addEventListener("click", function () { W.loginOpen = true; renderWikiFoot(); }); f.appendChild(l);
+    } else {
+      var box = mk("div", "gcard"); box.style.maxWidth = "360px";
+      var n = mk("input", "input"); n.placeholder = "ชื่อ co-admin"; n.autocomplete = "username"; n.setAttribute("aria-label", "ชื่อ co-admin");
+      var p = mk("input", "input"); p.type = "password"; p.placeholder = "รหัสผ่าน"; p.autocomplete = "current-password"; p.setAttribute("aria-label", "รหัสผ่าน");
+      var er = mk("div", "err", W.loginErr), go = mk("button", "btn sm", "เข้าสู่ระบบ"); go.type = "button";
+      async function submit() {
+        go.disabled = true; var r = await api("/api/co/login", { method: "POST", json: { name: n.value, password: p.value } }); go.disabled = false;
+        if (!r.ok) { W.loginErr = r.data.message || "เข้าสู่ระบบไม่สำเร็จ"; er.textContent = W.loginErr; return; }
+        W.loginErr = ""; W.loginOpen = false; await loadWiki();
+      }
+      go.addEventListener("click", submit); p.addEventListener("keydown", function (e) { if (e.key === "Enter") submit(); });
+      box.appendChild(n); box.appendChild(p); box.appendChild(er); box.appendChild(go); f.appendChild(box);
+    }
+    if (W.data && W.data.updatedAt) f.appendChild(mk("div", "hint", "แก้ไขล่าสุด " + fmtDate(W.data.updatedAt) + (W.data.updatedBy ? " โดย " + W.data.updatedBy : "")));
+  }
+
+  /* --- ตัวแก้ไข --- */
+  // แปลงข้อความที่คัดลอกมา (Excel / Google Sheets / พิมพ์เอง) เป็นแถว: 1 บรรทัด = 1 แถว คั่นช่องด้วยแท็บ | หรือ ,
+  function parsePaste(text, ncols) {
+    var lines = String(text || "").replace(/\r/g, "").split("\n");
+    while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+    return lines.map(function (ln) {
+      var cells = ln.indexOf("\t") >= 0 ? ln.split("\t") : ln.indexOf("|") >= 0 ? ln.split("|") : (ncols > 1 && /\s[–—-]\s/.test(ln)) ? ln.split(/\s[–—-]\s/) : (ncols > 1 && ln.indexOf(",") >= 0) ? ln.split(",") : ncols > 1 ? ln.split(/\s{2,}/) : [ln];
+      return cells.map(function (c) { return c.trim(); });
+    }).filter(function (r) { return r.some(function (c) { return c; }); });
+  }
+  function fillRows(b, r0, c0, grid) {
+    grid.forEach(function (cells, k) {
+      var ri = r0 + k; if (ri >= 300) return;
+      while (b.rows.length <= ri) b.rows.push(b.cols.map(function () { return ""; }));
+      cells.forEach(function (v, j) { if (c0 + j < b.cols.length) b.rows[ri][c0 + j] = v; });
+    });
+  }
+  function renderWikiEditor() {
+    var d = W.draft, host = $("wBody"), y = window.scrollY; host.textContent = ""; $("wFoot").textContent = "";
+    function inp(val, ph, fn, area) { var i = mk(area ? "textarea" : "input", "input"); i.value = val || ""; if (ph) i.placeholder = ph; i.setAttribute("aria-label", ph || "ช่องกรอก"); i.addEventListener("input", function () { fn(i.value); }); return i; }
+    function btn(label, fn, cls) { var b = mk("button", "btn " + (cls == null ? "ghost sm" : cls), label); b.type = "button"; b.addEventListener("click", fn); return b; }
+    function again() { renderWikiEditor(); window.scrollTo(0, y); }
+    var box = mk("div", "sec wed-box");
+    box.appendChild(mk("h3", "wk-h", "แก้ไขหน้าสรุปการแข่งขัน"));
+    var f1 = mk("div", "field"); f1.appendChild(mk("label", null, "ชื่อหน้า")); f1.appendChild(inp(d.title, "เช่น Miss Moohong", function (v) { d.title = v; })); box.appendChild(f1);
+    var f2 = mk("div", "field"); f2.appendChild(mk("label", null, "ข้อความใต้ชื่อหน้า (เว้นบรรทัดว่างเพื่อขึ้นย่อหน้าใหม่)")); f2.appendChild(inp(d.intro, "ข้อความ", function (v) { d.intro = v; }, true)); box.appendChild(f2);
+    d.blocks.forEach(function (b, i) {
+      var c = mk("div", "gcard"), kind = b.type === "heading" ? "หัวข้อ" : b.type === "text" ? "ข้อความ" : b.type === "placements" ? "ตารางอันดับ" : "ตาราง";
+      c.appendChild(mk("div", "hint", kind));
+      if (b.type === "heading") c.appendChild(inp(b.text, "เช่น 1st Miss Moohong", function (v) { b.text = v; }));
+      else if (b.type === "text") c.appendChild(inp(b.text, "ข้อความ", function (v) { b.text = v; }, true));
+      else if (b.type === "placements") {
+        var ph = mk("div", "wrow"); b.cols.forEach(function (col, ci) { ph.appendChild(inp(col, ci === 0 ? "หัวคอลัมน์ซ้าย เช่น ผลการประกวด" : "หัวคอลัมน์ขวา เช่น ผู้เข้าประกวด", function (v) { b.cols[ci] = v; })); }); c.appendChild(ph);
+        var COLORS = [["", "ไม่มีสี"], ["gold", "ทอง"], ["yellow", "เหลือง"], ["silver", "เงิน"], ["bronze", "ทองแดง"], ["blue", "ฟ้า"], ["green", "เขียว"], ["pink", "ชมพู"]];
+        b.groups.forEach(function (g, gi) {
+          var gc = mk("div", "gcard wgroup"); gc.appendChild(mk("div", "hint", "กลุ่มที่ " + (gi + 1)));
+          var top = mk("div", "wrow");
+          top.appendChild(inp(g.label, "ชื่อกลุ่ม เช่น รองอันดับ 1 / 10 คนสุดท้าย", function (v) { g.label = v; }));
+          var sel = mk("select", "input"); sel.setAttribute("aria-label", "สีแถว");
+          COLORS.forEach(function (o) { var op = mk("option", null, "สีแถว: " + o[1]); op.value = o[0]; if (g.color === o[0]) op.selected = true; sel.appendChild(op); });
+          sel.addEventListener("change", function () { g.color = sel.value; }); top.appendChild(sel); gc.appendChild(top);
+          g.items.forEach(function (it, ii) {
+            var row = mk("div", "wrow");
+            var c1 = inp(it.country, "ประเทศ", function (v) { it.country = v; }), c2 = inp(it.name, "ชื่อ นามสกุล", function (v) { it.name = v; });
+            [c1, c2].forEach(function (cell, ci) {
+              cell.addEventListener("paste", function (ev) {
+                var tx = (ev.clipboardData || window.clipboardData).getData("text");
+                if (tx.indexOf("\n") < 0 && tx.indexOf("\t") < 0) return;
+                ev.preventDefault(); var grid = parsePaste(tx, 2 - ci);
+                grid.forEach(function (cells, k) { var tg = g.items[ii + k]; if (!tg) { tg = { country: "", name: "" }; g.items.push(tg); } if (ci === 0) { tg.country = cells[0] || ""; if (cells.length > 1) tg.name = cells[1]; } else tg.name = cells[0] || ""; });
+                again();
+              });
+              row.appendChild(cell);
+            });
+            row.appendChild(btn("ลบ", function () { g.items.splice(ii, 1); again(); })); gc.appendChild(row);
+          });
+          var tools = mk("div", "row");
+          tools.appendChild(btn("+ เพิ่มคน", function () { g.items.push({ country: "", name: "" }); again(); }));
+          tools.appendChild(btn("↑ กลุ่ม", function () { if (gi > 0) { var t0 = b.groups[gi - 1]; b.groups[gi - 1] = g; b.groups[gi] = t0; again(); } }, ""));
+          tools.appendChild(btn("ลบกลุ่ม", function () { b.groups.splice(gi, 1); again(); }));
+          gc.appendChild(tools);
+          var pb = mk("textarea", "input"); pb.placeholder = "วางรายชื่อหลายคนของกลุ่มนี้ (1 บรรทัด = 1 คน) เช่น ภูเก็ต – สุทธิดา เอียดปู หรือคั่นด้วยแท็บ | , แล้วกด “เติมลงกลุ่ม”"; pb.style.minHeight = "80px"; pb.setAttribute("aria-label", "วางรายชื่อของกลุ่ม");
+          gc.appendChild(pb);
+          var pr = mk("div", "row"); pr.appendChild(btn("เติมลงกลุ่ม", function () {
+            var grid = parsePaste(pb.value, 2); if (!grid.length) return;
+            g.items = g.items.filter(function (x) { return x.country || x.name; });
+            grid.forEach(function (cells) { g.items.push({ country: cells[0] || "", name: cells[1] || "" }); }); again();
+          }, "")); gc.appendChild(pr);
+          c.appendChild(gc);
+        });
+        var ag = mk("div", "row"); ag.appendChild(btn("+ เพิ่มกลุ่มอันดับ", function () { b.groups.push({ label: "", color: "", items: [{ country: "", name: "" }] }); again(); })); c.appendChild(ag);
+      }
+      else {
+        var hr = mk("div", "wrow"); b.cols.forEach(function (col, ci) { hr.appendChild(inp(col, "ชื่อคอลัมน์ " + (ci + 1), function (v) { b.cols[ci] = v; })); }); c.appendChild(hr);
+        var cr = mk("div", "row");
+        if (b.cols.length < 6) cr.appendChild(btn("+ คอลัมน์", function () { b.cols.push(""); b.rows.forEach(function (r) { r.push(""); }); again(); }));
+        if (b.cols.length > 1) cr.appendChild(btn("− คอลัมน์สุดท้าย", function () { b.cols.pop(); b.rows.forEach(function (r) { r.pop(); }); again(); }));
+        c.appendChild(cr);
+        b.rows.forEach(function (r, ri) {
+          var g = mk("div", "wrow"); b.cols.forEach(function (_, ci) {
+            var cell = inp(r[ci], b.cols[ci] || "ข้อมูล", function (v) { r[ci] = v; });
+            cell.addEventListener("paste", function (ev) {
+              var tx = (ev.clipboardData || window.clipboardData).getData("text");
+              if (tx.indexOf("\n") < 0 && tx.indexOf("\t") < 0) return; // วางข้อความธรรมดา ปล่อยตามปกติ
+              ev.preventDefault(); fillRows(b, ri, ci, parsePaste(tx, b.cols.length - ci)); again();
+            });
+            g.appendChild(cell);
+          });
+          g.appendChild(btn("ลบแถว", function () { b.rows.splice(ri, 1); again(); })); c.appendChild(g);
+        });
+        var ar = mk("div", "row"); ar.appendChild(btn("+ เพิ่มแถว", function () { b.rows.push(b.cols.map(function () { return ""; })); again(); }));
+        c.appendChild(ar);
+        var pb = mk("textarea", "input"); pb.placeholder = "วางรายชื่อที่คัดลอกมาจาก Excel / Google Sheets ตรงนี้ (1 บรรทัด = 1 แถว คั่นช่องด้วยแท็บ , หรือ |) แล้วกด “เติมลงตาราง”"; pb.style.minHeight = "90px"; pb.setAttribute("aria-label", "วางรายชื่อหลายแถว");
+        c.appendChild(pb);
+        var pr = mk("div", "row"), pm = mk("span", "hint");
+        pr.appendChild(btn("เติมลงตาราง", function () {
+          var g = parsePaste(pb.value, b.cols.length); if (!g.length) { pm.textContent = "ยังไม่มีข้อความให้เติม"; return; }
+          var start = b.rows.filter(function (r0) { return r0.some(function (x) { return x; }); }).length; b.rows = b.rows.filter(function (r0) { return r0.some(function (x) { return x; }); });
+          fillRows(b, start, 0, g); again();
+        }, ""));
+        pr.appendChild(pm); c.appendChild(pr);
+      }
+      var r = mk("div", "row");
+      r.appendChild(btn("↑", function () { if (i > 0) { var t = d.blocks[i - 1]; d.blocks[i - 1] = b; d.blocks[i] = t; again(); } }));
+      r.appendChild(btn("↓", function () { if (i < d.blocks.length - 1) { var t = d.blocks[i + 1]; d.blocks[i + 1] = b; d.blocks[i] = t; again(); } }));
+      r.appendChild(btn("ลบ" + kind, function () { d.blocks.splice(i, 1); again(); })); c.appendChild(r); box.appendChild(c);
+    });
+    var add = mk("div", "row");
+    if (d.blocks.length < 120) {
+      add.appendChild(btn("+ เพิ่มหัวข้อ", function () { d.blocks.push({ type: "heading", text: "" }); again(); }));
+      add.appendChild(btn("+ เพิ่มข้อความ", function () { d.blocks.push({ type: "text", text: "" }); again(); }));
+      add.appendChild(btn("+ เพิ่มตารางอันดับ", function () { d.blocks.push({ type: "placements", cols: ["ผลการประกวด", "ผู้เข้าประกวด"], groups: [{ label: "", color: "", items: [{ country: "", name: "" }] }] }); again(); }));
+      add.appendChild(btn("+ เพิ่มตาราง", function () { d.blocks.push({ type: "table", cols: ["ชื่อ นามสกุล", "ประเทศ"], rows: [["", ""]] }); again(); }));
+    }
+    box.appendChild(add);
+    var bar = mk("div", "row"), msg = mk("span", "hint");
+    var save = btn("บันทึก", async function () {
+      save.disabled = true; msg.textContent = "กำลังบันทึก...";
+      var r = await api("/api/wiki/save", { method: "POST", json: { wiki: d, base: (W.data && W.data.updatedAt) || 0 } });
+      save.disabled = false;
+      if (!r.ok) { msg.textContent = r.data.message || "บันทึกไม่สำเร็จ"; if (r.status === 401) W.me = null; return; }
+      W.data = r.data.wiki; W.draft = null; renderWiki();
+    }, "");
+    bar.appendChild(save); bar.appendChild(btn("ยกเลิก", function () { W.draft = null; renderWiki(); })); bar.appendChild(msg); box.appendChild(bar);
+    host.appendChild(box);
+  }
+
   /* ---------- router ---------- */
   function route() {
     var h = (location.hash || "#home").slice(1); S.view = VIEWS.indexOf(h) !== -1 ? h : "home";
     document.querySelectorAll("[data-view]").forEach(function (el) { el.hidden = el.getAttribute("data-view") !== S.view; });
     document.querySelectorAll("[data-link]").forEach(function (a) { if (a.getAttribute("data-link") === S.view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     render(); window.scrollTo(0, 0);
+    if (S.view === "wiki" && !W.draft) loadWiki();
     if (S.loaded) poll();
   }
   function render() {
     renderLinks();
-    applyBrand(); applyTrial(); applyTheme(); applyFont();
-    if (S.view === "home") renderHome(); else if (S.view === "roster") renderRoster(); else if (S.view === "register") renderRegister(); else if (S.view === "admin") renderAdmin();
+    applyEdition(); applyTrial(); applyTheme(); applyFont();
+    if (S.view === "home") renderHome(); else if (S.view === "roster") renderRoster(); else if (S.view === "wiki") { if (!W.draft) renderWiki(); } else if (S.view === "register") renderRegister(); else if (S.view === "admin") renderAdmin();
     renderDock();
   }
   function tick() {
@@ -1377,13 +1695,12 @@
   $("zipAll").addEventListener("click", function (e) { zipPhotos(false, e.currentTarget); });
   $("zipPaid").addEventListener("click", function (e) { zipPhotos(true, e.currentTarget); });
   $("setSave").addEventListener("click", saveSettings);
-  $("regSave").addEventListener("click", saveRegions);
   $("thReset").addEventListener("click", function () { $("thBg").value = THEME_DEF.bg; $("thAccent").value = THEME_DEF.accent; $("thGold").value = THEME_DEF.gold; });
   ["thBg", "thAccent", "thGold"].forEach(function (id) { $(id).addEventListener("input", function () { S.settings.theme = { bg: $("thBg").value, accent: $("thAccent").value, gold: $("thGold").value }; applyTheme(); }); });
+  $("coAdd").addEventListener("click", coAdd);
   $("gateBtn").addEventListener("click", gateSubmit);
   $("gateCode").addEventListener("keydown", function (e) { if (e.key === "Enter") gateSubmit(); });
   $("gateName").addEventListener("keydown", function (e) { if (e.key === "Enter") gateSubmit(); });
-  $("coAdd").addEventListener("click", coAdd);
   $("logoutBtn").addEventListener("click", logout);
   window.addEventListener("hashchange", route);
 
